@@ -63,6 +63,12 @@ textarea,select{box-sizing:border-box;width:100%;font:inherit;color:var(--ink);b
 #admin:has(#fkind option[value="solve"]:checked) .fo,#admin:has(#fkind option[value="solve"]:checked) label:has(#fc){display:none}
 .name{text-align:center}
 .name small{width:auto;margin:auto}
+#parts,nav{border-top:2px solid #ffd000;padding-top:12px}
+#chapters{margin-bottom:12px}
+#cats{grid-template-columns:1fr 1fr}
+nav button{font-size:14px;padding:8px 2px}
+.checks{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.checks input[type=checkbox]{width:18px;height:18px;margin:0;box-shadow:none;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -87,9 +93,10 @@ textarea,select{box-sizing:border-box;width:100%;font:inherit;color:var(--ink);b
 </section>
 <section id="admin" hidden>
 <b id="ftitle">پرسیاری نوێ</b>
-<select id="fkind"><option value="mcq">هەڵبژاردن</option><option value="solve">شیکاری</option><option value="quiz">کویز</option></select>
+<select id="fkind"><option value="mcq">هەڵبژاردن</option><option value="solve">شیکاری</option><option value="quiz">خودهەڵسەنگاندن</option></select>
 <label>بەند <input id="fch" type="number" min="1" max="8" value="1"></label>
 <label>کەرت <input id="fp" type="number" min="1" max="3" value="1"></label>
+<div class="checks"><label><input type="checkbox" class="fcat" value="wazari"> وزاری</label><label><input type="checkbox" class="fcat" value="rebari"> ڕێبەری</label><label><input type="checkbox" class="fcat" value="sarkawt"> م.سەرکەوت</label><label><input type="checkbox" class="fcat" value="rahenan"> ڕاهێنان</label></div>
 <textarea id="fq" placeholder="پرسیار" dir="auto"></textarea>
 <input class="fo" placeholder="A" dir="auto"><input class="fo" placeholder="B" dir="auto"><input class="fo" placeholder="C" dir="auto"><input class="fo" placeholder="D" dir="auto">
 <label>وەڵامی ڕاست <select id="fc"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></label>
@@ -105,8 +112,9 @@ textarea,select{box-sizing:border-box;width:100%;font:inherit;color:var(--ink);b
 <nav>
 <button data-t="mcq">هەڵبژاردن</button>
 <button data-t="solve">شیکاری</button>
-<button data-t="quiz">کویز</button>
+<button data-t="quiz">خودهەڵسەنگاندن</button>
 </nav>
+<div class="grid" id="cats"></div>
 <button id="random">هەڕەمەکی 🎲</button>
 <div id="content"></div>
 </main>
@@ -139,14 +147,51 @@ function el(tag,text,parent,cls){
   e.textContent=text; if(cls)e.className=cls; parent.append(e); return e;
 }
 
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let quizSet=[], quizKey="";
+// 20 پرسیار: سەرەتا ئەوانەی هێشتا نەبینراون
+function pick20(pool,store){
+  let seen=[];
+  try{seen=JSON.parse(localStorage.getItem(store))||[]}catch(e){}
+  const last=quizSet.map(x=>x.q);
+  let chosen=mix(pool.filter(x=>!seen.includes(x.q))).slice(0,20);
+  if(chosen.length<20){
+    const rest=mix(pool.filter(x=>!chosen.includes(x)));
+    rest.sort((a,b)=>last.includes(a.q)-last.includes(b.q));
+    chosen=chosen.concat(rest.slice(0,20-chosen.length));
+    seen=[];
+  }
+  try{localStorage.setItem(store,JSON.stringify(seen.concat(chosen.map(x=>x.q))))}catch(e){}
+  return mix(chosen);
+}
+
+const CATS={wazari:"پرسیاری وزاری",rebari:"پرسیاری ڕێبەری",sarkawt:"پرسیاری م.سەرکەوت",rahenan:"پرسیاری ڕاهێنان"};
+let cat="";
+const catsOf=x=>x.cats||[x.q.includes("[")&&"wazari",x.q.includes("ڕێبەری")&&"rebari"].filter(Boolean);
+function drawCats(list){
+  const g=document.getElementById("cats"); g.innerHTML="";
+  for(const k in CATS){
+    const b=el("button",CATS[k],g,k===cat?"on":"");
+    el("small",list.filter(x=>catsOf(x).includes(k)).length+" پرسیار",b);
+    b.onclick=()=>{cat=cat===k?"":k;render()};
+  }
+}
+
 function render(){
   box.innerHTML="";
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
   grid("chapters",8,"بەندی",ch,i=>{ch=i;part=1;render()});
   grid("parts",partCounts[ch-1],"کەرتی",part,i=>{part=i;render()});
   const word=search.value.trim();
-  const list=data[tab].filter(x=>word?(x.q+(x.o||[]).join(" ")).includes(word):x.ch===ch&&x.p===part);
-  if(shuffle){list.sort(()=>Math.random()-0.5);shuffle=false;}
+  let list=(tab==="quiz"?data.mcq.concat(data.quiz):data[tab]).filter(x=>word?(x.q+(x.o||[]).join(" ")).includes(word):x.ch===ch&&x.p===part);
+  drawCats(list);
+  if(cat) list=list.filter(x=>catsOf(x).includes(cat));
+  if(tab==="quiz"&&!word){
+    const key=ch+"-"+part+"-"+cat+"-"+list.length;
+    if(shuffle||key!==quizKey){quizSet=pick20(list,"seen-"+ch+"-"+part+"-"+cat);quizKey=key;}
+    list=quizSet;
+  } else if(shuffle) mix(list);
+  shuffle=false;
   if(!list.length)el("p","هێشتا پرسیار لێرە نییە.",box);
   let done=0, score=0;
   const result=document.createElement("h2");
@@ -191,7 +236,7 @@ $("dots").onclick=()=>{$("notes").hidden=true;$("menu").hidden=!$("menu").hidden
 document.querySelector("[data-help]").onclick=()=>$("info").textContent="بەند و کەرت هەڵبژێرە، پاشان جۆری پرسیار.";
 document.querySelector("[data-about]").onclick=()=>$("info").textContent="بەرنامەی تاقیکردنەوەی کیمیا بە بەندەکان.";
 document.getElementById("random").onclick=()=>{shuffle=true;render()};
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;shuffle=tab==="quiz";render()});
 render();
 </script>
 <script>
@@ -230,6 +275,7 @@ function clearForm(){
   editing=null; $("ftitle").textContent="پرسیاری نوێ";
   ["fq","fs"].forEach(i=>$(i).value="");
   document.querySelectorAll(".fo").forEach(x=>x.value="");
+  document.querySelectorAll(".fcat").forEach(x=>x.checked=false);
 }
 window.adminTools=(card,item)=>{
   if(!token||!item.id)return;
@@ -239,6 +285,7 @@ window.adminTools=(card,item)=>{
     $("fkind").value=item.kind; $("fch").value=item.ch; $("fp").value=item.p;
     $("fq").value=item.q; $("fs").value=item.s||""; $("fc").value=item.c||0;
     document.querySelectorAll(".fo").forEach((x,i)=>x.value=(item.o||[])[i]||"");
+    document.querySelectorAll(".fcat").forEach(x=>x.checked=catsOf(item).includes(x.value));
     $("admin").scrollIntoView();
   };
   el("button",item.hidden?"پیشاندانەوە":"شاردنەوە",row).onclick=()=>change(path,"PATCH",{hidden:!item.hidden},"کرا");
@@ -267,14 +314,14 @@ $("save").onclick=async()=>{
   if(!q)return say("پرسیارەکە بنووسە");
   if(kind!=="solve"&&(o.length<2||opts.slice(0,o.length).some(x=>!x)||c>=o.length))
     return say("هەڵبژاردنەکان بە ڕیز پڕ بکەرەوە و وەڵامی ڕاست دیاری بکە");
-  const body={kind,ch,p,q,s:$("fs").value.trim(),o:kind==="solve"?null:o,c:kind==="solve"?null:c};
+  const body={kind,ch,p,q,cats:[...document.querySelectorAll(".fcat:checked")].map(x=>x.value),s:$("fs").value.trim(),o:kind==="solve"?null:o,c:kind==="solve"?null:c};
   const ok=await change("/rest/v1/questions"+(editing?"?id=eq."+editing:""),editing?"PATCH":"POST",body,"پاشەکەوت کرا ✅");
   if(ok)clearForm();
 };
 $("cancel").onclick=clearForm;
 $("import").onclick=async()=>{
   $("import").hidden=true;
-  await change("/rest/v1/questions","POST",builtIn.map(x=>({kind:"mcq",ch:x.ch,p:x.p,q:x.q,o:x.o,c:x.c,s:x.s})),"پرسیارەکان نێردران ✅");
+  await change("/rest/v1/questions","POST",builtIn.map(x=>({kind:"mcq",ch:x.ch,p:x.p,q:x.q,o:x.o,c:x.c,s:x.s,cats:catsOf(x)})),"پرسیارەکان نێردران ✅");
 };
 data.solve=[]; data.quiz=[]; load();
 </script>
