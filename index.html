@@ -573,13 +573,13 @@ const MK_TYPES={
  "60h":{name:"٦٠ نمرە — نیوەی هەڵبژاردن و نیوەی شیکاری",total:60,mcq:30,solve:30},
  "20m":{name:"٢٠ نمرە — هەمووی هەڵبژاردن",total:20,mcq:20,solve:0}
 };
-const mk={type:"20h",kind:"mcq",ch:0,p:0,word:"",mm:1,sel:[],info:{dir:"پەروەردەی دەربەندیخان",school:"ئامادەیی (دەربەندیخان)ی تێکەڵ",year:"ساڵی خوێندنی ٢٠٢٦ — ٢٠٢٧",title:"تاقیکردنەوەی ٢٠٪ وەرزی یەکەم",grade:"کیمیای پۆلی دوانزەیەم",date:"",ver:"A",font:"Noto Naskh Arabic"},key:true,open:false,g:{mcq:[1],solve:[1]},cur:{mcq:1,solve:1}};
+const mk={type:"20h",kind:"mcq",ch:0,p:0,word:"",mm:1,sel:[],info:{dir:"پەروەردەی دەربەندیخان",school:"ئامادەیی (دەربەندیخان)ی تێکەڵ",year:"ساڵی خوێندنی ٢٠٢٦ — ٢٠٢٧",title:"تاقیکردنەوەی ٢٠٪ وەرزی یەکەم",grade:"کیمیای پۆلی دوانزەیەم",date:"",ver:"A",font:"Noto Naskh Arabic",weight:"600"},key:true,open:false,g:{mcq:[1],solve:[1]},cur:{mcq:1,solve:1}};
 const gnum=(k,g)=>(k==="mcq"?0:mk.g.mcq.length)+mk.g[k].indexOf(g)+1;
 try{Object.assign(mk.info,JSON.parse(localStorage.getItem("mk-info"))||{})}catch(e){}
 if(!mk.info.date){const d=new Date();mk.info.date=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 const mkSave=()=>{try{localStorage.setItem("mk-info",JSON.stringify(Object.assign({},mk.info,{date:""})))}catch(e){}};
 const dateK=v=>v?v.replace(/(\d+)-0?(\d+)-0?(\d+)/,"$1/$2/$3").replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]):"............";
-const MK_FONTS=["Noto Naskh Arabic","Noto Kufi Arabic","Noto Sans Arabic","Vazirmatn","Amiri","Scheherazade New","Lateef","Tahoma"];
+const MK_FONTS=["Noto Naskh Arabic","Noto Kufi Arabic","Noto Sans Arabic","Vazirmatn","Amiri","Scheherazade New","Lateef","Unikurd Jino","Tahoma"];
 const mkPool=k=>(k==="mcq"?data.mcq.concat(data.quiz):data.solve).filter(x=>(!mk.ch||x.ch===mk.ch)&&(!mk.p||x.p===mk.p)&&(!mk.word||(x.q+(x.o||[]).join(" ")).includes(mk.word)));
 const mkSum=k=>mk.sel.filter(s=>s.k===k).reduce((a,s)=>a+s.m,0);
 const kn=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
@@ -610,7 +610,9 @@ function drawMaker(){
   const info=el("details","",box); info.open=true; el("summary","زانیاری سەری تاقیکردنەوە (پەروەردە، قوتابخانە، بەروار...)",info);
   field(info,"پەروەردە","dir"); field(info,"قوتابخانە","school"); field(info,"ساڵی خوێندن","year"); field(info,"ناوی تاقیکردنەوە","title"); field(info,"بابەت و پۆل","grade");
   field(info,"بەرواری تاقیکردنەوە","date","","date"); field(info,"پیتی وەشان (A، B...)","ver");
-  {const l=el("label","فۆنتی ئەسیلە ",info);const fs=document.createElement("select");MK_FONTS.forEach(f=>{const o=el("option",f==="Tahoma"?"Tahoma (ئاسایی)":f,fs);o.value=f;if(f===mk.info.font)o.selected=true});fs.onchange=()=>{mk.info.font=fs.value;mkSave()};l.append(fs);el("small","فۆنتەکان لە ئینتەرنێتەوە دێن، بۆیە کاتی چاپکردن ئینتەرنێتت پێویستە.",info)}
+  {const l=el("label","فۆنتی ئەسیلە ",info);const fs=document.createElement("select");MK_FONTS.forEach(f=>{const o=el("option",f==="Tahoma"?"Tahoma (ئاسایی)":f==="Unikurd Jino"?"Unikurd Jino (پێویستی بە فایلی فۆنتە)":f,fs);o.value=f;if(f===mk.info.font)o.selected=true});fs.onchange=()=>{mk.info.font=fs.value;mkSave()};l.append(fs);
+  const wl=el("label","ئەستووری نووسین ",info);const ws=document.createElement("select");[["400","ئاسایی"],["600","ئەستوور"],["700","زۆر ئەستوور"]].forEach(([v,t])=>{const o=el("option",t,ws);o.value=v;if(v===mk.info.weight)o.selected=true});ws.onchange=()=>{mk.info.weight=ws.value;mkSave()};wl.append(ws);
+  el("small","فۆنتەکان لە ئینتەرنێتەوە دێن، بۆیە کاتی چاپکردن ئینتەرنێتت پێویستە.",info)}
   const mmL=el("label","نمرەی ستاندارد بۆ پرسیاری نوێی هەڵبژاردن (دەتوانرێت بۆ هەر پرسیارێک بگۆڕدرێت) ",box); const mm=document.createElement("input");
   mm.type="number";mm.min="0.25";mm.step="0.25";mm.value=mk.mm;mm.onchange=()=>{mk.mm=Math.max(0.25,+mm.value||1);drawMaker()};mmL.append(mm);
   // ژمارەکان
@@ -684,12 +686,12 @@ function paper(){
   mk.g.mcq.forEach(g=>{
     const it=M.filter(s=>s.g===g); if(!it.length)return; n=0;
     h+='<div class="bar2"><span>'+glabel("mcq",g)+' — وەڵامی گونجاو هەڵبژێرە.</span><span>'+kn(it.reduce((a,s)=>a+s.m,0))+' نمرە</span></div>';
-    it.forEach(s=>{n++;h+='<div class="q"><p><b>'+n+'.</b> '+txt(s.q.q)+(diff?' <span class="mark">('+kn(s.m)+' نمرە)</span>':'')+'</p><div class="opts">'+s.q.o.map((o,i)=>'<span class="o">'+"ABCD"[i]+'. '+esc(ltr(o))+'</span>').join("")+'</div></div>'});
+    it.forEach(s=>{n++;h+='<div class="q"><p><b>'+n+'.</b> '+txt(s.q.q)+'</p><div class="opts">'+s.q.o.map((o,i)=>'<span class="o">'+"ABCD"[i]+'. '+esc(ltr(o))+'</span>').join("")+'</div></div>'});
   });
   mk.g.solve.forEach(g=>{
     const it=S.filter(s=>s.g===g); if(!it.length)return;
     h+='<div class="bar2"><span>'+glabel("solve",g)+' — وەڵامی ئەم پرسیارانە بنووسە.</span><span>'+kn(it.reduce((a,s)=>a+s.m,0))+' نمرە</span></div>';
-    it.forEach((s,i)=>{h+='<div class="q"><p><b>'+L[i]+'.</b> '+txt(s.q.q)+' <span class="mark">('+kn(s.m)+' نمرە)</span></p><div class="space"></div></div>'});
+    it.forEach((s,i)=>{h+='<div class="q"><p><b>'+L[i]+'.</b> '+txt(s.q.q)+'</p><div class="space"></div></div>'});
   });
   if(mk.key&&mk.sel.length){
     h+='<div class="brk"></div><h1>وەڵامەکان (تەنها بۆ مامۆستا)</h1>';
@@ -701,10 +703,13 @@ function paper(){
 function out(doPrint){
   if(!mk.sel.length)return say("سەرەتا پرسیار هەڵبژێرە.");
   const FN=MK_FONTS.includes(mk.info.font)?mk.info.font:"Noto Naskh Arabic";
-  const css='body{font-family:"'+FN+'",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;margin:0 auto;max-width:820px;padding:0 14px 16px;color:#000;line-height:1.8;font-size:14px;border-left:6px solid #666600;border-right:6px solid #666600;-webkit-print-color-adjust:exact;print-color-adjust:exact}.head{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px 10px;background:none;border-top:4px solid #666600;border-bottom:4px solid #666600;padding:8px 6px;margin:8px 0 10px;font-size:16px}.head b{display:block}.hr,.hc,.hl{display:flex;flex-direction:column}.hc{text-align:center}.hl{text-align:left}.hr2{grid-column:1/2;display:flex;align-items:center;gap:6px;font-weight:700;margin-top:6px}.hc2{display:flex;align-items:center;gap:6px;font-weight:700;margin-top:6px}.hl2{font:700 52px/1 Arial;text-align:left;margin-top:-6px}.row3{grid-column:1/-1;display:flex;align-items:center;gap:14px;margin-top:6px}.nm{flex:1;display:flex;align-items:center;gap:6px;font-weight:700}.lq{display:flex;align-items:center;gap:6px;font-weight:700}.row3 .hl2{margin-top:0}.box{display:inline-block;height:26px;width:90px;border:1.5px solid #666600;background:#fff}.box.w{flex:1}.bar2{display:flex;justify-content:space-between;background:#8f9a52;font-weight:700;font-size:16px;padding:2px 12px;margin:14px 0 8px}.q{break-inside:avoid;margin:8px 0}.q p{margin:0 0 1px}.opts{display:flex;flex-wrap:wrap;gap:0 22px;padding-right:10px}.o{white-space:normal}.space{height:110px;border-bottom:1px dotted #777}.mark{font-size:13px}.ans{background:#f2f2f2;padding:6px 10px;border-radius:6px}h1{text-align:center;font-size:18px}.brk{break-before:page;page-break-before:always}.bar{text-align:center;margin:10px}.bar button{font-size:16px;padding:8px 18px}@media print{.bar{display:none}@page{margin:10mm}}';
+  const W=["400","600","700"].includes(mk.info.weight)?mk.info.weight:"600";
+  const base=location.href.replace(/[?#].*$/,"").replace(/[^/]*$/,"");
+  const ff=FN==="Unikurd Jino"?'@font-face{font-family:"Unikurd Jino";src:url("'+base+'unikurd-jino.ttf") format("truetype"),url("'+base+'unikurd-jino.woff") format("woff");font-weight:400 700}':'';
+  const css=ff+'body{font-weight:'+W+';font-family:"'+FN+'",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;margin:0 auto;max-width:820px;padding:0 14px 16px;color:#000;line-height:1.8;font-size:14px;border-left:6px solid #666600;border-right:6px solid #666600;-webkit-print-color-adjust:exact;print-color-adjust:exact}.head{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px 10px;background:none;border-top:4px solid #666600;border-bottom:4px solid #666600;padding:8px 6px;margin:8px 0 10px;font-size:16px}.head b{display:block}.hr,.hc,.hl{display:flex;flex-direction:column}.hc{text-align:center}.hl{text-align:left}.hr2{grid-column:1/2;display:flex;align-items:center;gap:6px;font-weight:700;margin-top:6px}.hc2{display:flex;align-items:center;gap:6px;font-weight:700;margin-top:6px}.hl2{font:700 52px/1 Arial;text-align:left;margin-top:-6px}.row3{grid-column:1/-1;display:flex;align-items:center;gap:14px;margin-top:6px}.nm{flex:1;display:flex;align-items:center;gap:6px;font-weight:700}.lq{display:flex;align-items:center;gap:6px;font-weight:700}.row3 .hl2{margin-top:0}.box{display:inline-block;height:26px;width:90px;border:1.5px solid #666600;background:#fff}.box.w{flex:1}.bar2{display:flex;justify-content:space-between;background:#8f9a52;font-weight:700;font-size:16px;padding:2px 12px;margin:14px 0 8px}.q{break-inside:avoid;margin:8px 0}.q p{margin:0 0 1px}.opts{display:flex;flex-wrap:wrap;gap:0 22px;padding-right:10px}.o{white-space:normal}.space{height:110px;border-bottom:1px dotted #777}.mark{font-size:13px}.ans{background:#f2f2f2;padding:6px 10px;border-radius:6px}h1{text-align:center;font-size:18px}.brk{break-before:page;page-break-before:always}.bar{text-align:center;margin:10px}.bar button{font-size:16px;padding:8px 18px}@media print{.bar{display:none}@page{margin:10mm}}';
   const w=open("","_blank");
   if(!w)return say("وێبگەڕ پەنجەرەی نوێی بلۆک کرد. ڕێگەی پێ بدە و دووبارە تاقی بکەرەوە.");
-  w.document.write('<!doctype html><html lang="ckb" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(mk.info.title)+'</title>'+(FN==='Tahoma'?'':'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family='+FN.replace(/ /g,'+')+':wght@400;700&display=swap">')+'<style>'+css+'</style></head><body><div class="bar"><button onclick="print()">🖨 چاپکردن / PDF</button></div>'+paper()+'</body></html>');
+  w.document.write('<!doctype html><html lang="ckb" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(mk.info.title)+'</title>'+(FN==='Tahoma'||FN==='Unikurd Jino'?'':'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family='+FN.replace(/ /g,'+')+':wght@400;500;600;700&display=swap">')+'<style>'+css+'</style></head><body><div class="bar"><button onclick="print()">🖨 چاپکردن / PDF</button></div>'+paper()+'</body></html>');
   w.document.close();
   if(doPrint){const go=()=>{try{w.focus();w.print()}catch(e){}};let d=0;const run=()=>{if(d)return;d=1;setTimeout(go,300)};try{Promise.race([w.document.fonts.ready,new Promise(r=>setTimeout(r,3500))]).then(run)}catch(e){setTimeout(run,800)}}
 }
