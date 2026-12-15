@@ -574,6 +574,10 @@ const MK_TYPES={
  "20m":{name:"٢٠ نمرە — هەمووی هەڵبژاردن",total:20,mcq:20,solve:0}
 };
 const mk={type:"20h",kind:"mcq",ch:0,p:0,word:"",mm:1,sel:[],info:{dir:"پەروەردەی دەربەندیخان",school:"ئامادەیی (دەربەندیخان)ی تێکەڵ",year:"ساڵی خوێندنی ٢٠٢٦ — ٢٠٢٧",title:"تاقیکردنەوەی ٢٠٪ وەرزی یەکەم",grade:"کیمیای پۆلی دوانزەیەم",date:"",ver:"A"},key:true,open:false,groups:[2],grp:2};
+try{Object.assign(mk.info,JSON.parse(localStorage.getItem("mk-info"))||{})}catch(e){}
+if(!mk.info.date){const d=new Date();mk.info.date=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+const mkSave=()=>{try{localStorage.setItem("mk-info",JSON.stringify(Object.assign({},mk.info,{date:""})))}catch(e){}};
+const dateK=v=>v?v.replace(/(\d+)-0?(\d+)-0?(\d+)/,"$1/$2/$3").replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]):"............";
 const mkPool=k=>(k==="mcq"?data.mcq.concat(data.quiz):data.solve).filter(x=>(!mk.ch||x.ch===mk.ch)&&(!mk.p||x.p===mk.p)&&(!mk.word||(x.q+(x.o||[]).join(" ")).includes(mk.word)));
 const mkSum=k=>mk.sel.filter(s=>s.k===k).reduce((a,s)=>a+(k==="mcq"?mk.mm:s.m),0);
 const kn=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
@@ -588,9 +592,9 @@ function toggleMaker(){
   if(mk.open)drawMaker();
 }
 $("mk").onclick=toggleMaker;
-function field(parent,label,key,ph){
+function field(parent,label,key,ph,type){
   const l=el("label",label,parent); const i=document.createElement("input");
-  i.value=mk.info[key]; i.placeholder=ph||""; i.dir="auto"; i.oninput=()=>mk.info[key]=i.value; l.append(i);
+  if(type)i.type=type; i.value=mk.info[key]; i.placeholder=ph||""; i.dir="auto"; i.oninput=i.onchange=()=>{mk.info[key]=i.value;mkSave()}; l.append(i);
 }
 function drawMaker(){
   const box=$("maker"); box.innerHTML="";
@@ -600,9 +604,9 @@ function drawMaker(){
   for(const k in MK_TYPES){const o=el("option",MK_TYPES[k].name,ts);o.value=k;if(k===mk.type)o.selected=true}
   ts.onchange=()=>{mk.type=ts.value;if(!MK_TYPES[mk.type].solve){mk.sel=mk.sel.filter(s=>s.k==="mcq");mk.kind="mcq"}drawMaker()};
   box.append(ts);
-  const info=el("details","",box); el("summary","زانیاری سەری تاقیکردنەوە",info);
+  const info=el("details","",box); info.open=true; el("summary","زانیاری سەری تاقیکردنەوە (پەروەردە، قوتابخانە، بەروار...)",info);
   field(info,"پەروەردە","dir"); field(info,"قوتابخانە","school"); field(info,"ساڵی خوێندن","year"); field(info,"ناوی تاقیکردنەوە","title"); field(info,"بابەت و پۆل","grade");
-  field(info,"بەروار","date","بۆ نموونە ٢٠٢٦/١١/٨"); field(info,"پیتی وەشان (A، B...)","ver");
+  field(info,"بەرواری تاقیکردنەوە","date","","date"); field(info,"پیتی وەشان (A، B...)","ver");
   const mmL=el("label","نمرەی هەر پرسیارێکی هەڵبژاردن ",box); const mm=document.createElement("input");
   mm.type="number";mm.min="0.25";mm.step="0.25";mm.value=mk.mm;mm.onchange=()=>{mk.mm=Math.max(0.25,+mm.value||1);drawMaker()};mmL.append(mm);
   // ژمارەکان
@@ -668,7 +672,7 @@ function paper(){
   const M=mk.sel.filter(s=>s.k==="mcq"), S=mk.sel.filter(s=>s.k==="solve");
   const L=["أ","ب","ج","د","هـ","و","ز","ح"], txt=t=>esc(ltr(clean(t))).replace(/\n/g,"<br>");
   let n=0, h="";
-  h+='<div class="head"><div class="hr"><b>'+esc(I.dir)+'</b><b>'+esc(I.school)+'</b></div><div class="hc"><b>'+esc(I.year)+'</b><b>'+esc(I.title)+'</b></div><div class="hl"><b>'+esc(I.grade)+'</b><b>بەروار: '+esc(I.date)+'</b></div><div class="hr2"><span>ناوی خوێندکار /</span><i class="box w"></i></div><div class="hc2"><span>لق /</span><i class="box"></i></div><div class="hl2">'+esc(I.ver)+'</div></div>';
+  h+='<div class="head"><div class="hr"><b>'+esc(I.dir)+'</b><b>'+esc(I.school)+'</b></div><div class="hc"><b>'+esc(I.year)+'</b><b>'+esc(I.title)+'</b></div><div class="hl"><b>'+esc(I.grade)+'</b><b>بەروار: '+dateK(I.date)+'</b></div><div class="hr2"><span>ناوی خوێندکار /</span><i class="box w"></i></div><div class="hc2"><span>لق /</span><i class="box"></i></div><div class="hl2">'+esc(I.ver)+'</div></div>';
   if(M.length){
     h+='<div class="bar2"><span>پ١ — وەڵامی گونجاو هەڵبژێرە.</span><span>'+kn(M.length*mk.mm)+' نمرە</span></div>';
     M.forEach(s=>{n++;h+='<div class="q"><p><b>'+n+'.</b> '+txt(s.q.q)+'</p><div class="opts">'+s.q.o.map((o,i)=>'<span class="o">'+"ABCD"[i]+'. '+esc(ltr(o))+'</span>').join("")+'</div></div>'});
