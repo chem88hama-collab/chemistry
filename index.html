@@ -410,14 +410,23 @@ async function bookUrl(f){
 }
 
 const ROLES={admin:"ئەدمین",teacher:"مامۆستا",student:"خوێندکار"};
+function mark(r){
+  let w=document.getElementById("wm");
+  if(!r||!r.code||me.role==="admin"){if(w)w.remove();return}
+  const txt=((r.note?r.note+" · ":"")+r.code.slice(0,4)+"-"+r.code.slice(4)).replace(/[&<>"']/g,"");
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="260" height="170"><text x="130" y="85" text-anchor="middle" transform="rotate(-25 130 85)" font-family="sans-serif" font-size="17" fill="#333300" fill-opacity="0.13">'+txt+'</text></svg>';
+  if(!w){w=document.createElement("div");w.id="wm";w.style.cssText="position:fixed;inset:0;z-index:9999;pointer-events:none";document.body.append(w)}
+  w.style.backgroundImage='url("data:image/svg+xml;utf8,'+encodeURIComponent(svg)+'")';
+}
 async function refreshMe(){
   const t=await ensure();
   me.uid=t?jwt(t).sub||null:null; me.role=null; let exp=null;
   if(admin)me.role="admin";
   else if(t){
-    try{const r=await api("/rest/v1/rpc/my_access","POST",{});me.role=r&&r.role||null;exp=r&&r.exp}catch(e){}
+    try{const r=await api("/rest/v1/rpc/my_access","POST",{});me.role=r&&r.role||null;exp=r&&r.exp;mark(r)}catch(e){}
   }
   document.body.classList.toggle("lock",me.role!=="admin");
+  if(!me.role||me.role==="admin")mark(null);
   $("role").textContent=ROLES[me.role]||"میوان";
   $("mestat").textContent=me.role==="admin"?"چوویتە ژوورەوە وەک ئەدمین.":me.role?("کۆدەکەت چالاکە ("+ROLES[me.role]+")"+(exp?" — تا "+new Date(exp).toLocaleDateString("en-GB"):"")+"."):"کۆدت نییە: تەنها بەندی ١ کەرتی ١ دەکرێتەوە.";
   $("admin").hidden=!(me.role==="admin"||me.role==="teacher");
