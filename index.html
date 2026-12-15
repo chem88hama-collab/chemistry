@@ -573,14 +573,16 @@ const MK_TYPES={
  "60h":{name:"٦٠ نمرە — نیوەی هەڵبژاردن و نیوەی شیکاری",total:60,mcq:30,solve:30},
  "20m":{name:"٢٠ نمرە — هەمووی هەڵبژاردن",total:20,mcq:20,solve:0}
 };
-const mk={type:"20h",kind:"mcq",ch:0,p:0,word:"",mm:1,sel:[],info:{dir:"پەروەردەی دەربەندیخان",school:"ئامادەیی (دەربەندیخان)ی تێکەڵ",year:"ساڵی خوێندنی ٢٠٢٦ — ٢٠٢٧",title:"تاقیکردنەوەی ٢٠٪ وەرزی یەکەم",grade:"کیمیای پۆلی دوانزەیەم",date:"",ver:"A"},key:true,open:false,groups:[2],grp:2};
+const mk={type:"20h",kind:"mcq",ch:0,p:0,word:"",mm:1,sel:[],info:{dir:"پەروەردەی دەربەندیخان",school:"ئامادەیی (دەربەندیخان)ی تێکەڵ",year:"ساڵی خوێندنی ٢٠٢٦ — ٢٠٢٧",title:"تاقیکردنەوەی ٢٠٪ وەرزی یەکەم",grade:"کیمیای پۆلی دوانزەیەم",date:"",ver:"A"},key:true,open:false,g:{mcq:[1],solve:[1]},cur:{mcq:1,solve:1}};
+const gnum=(k,g)=>(k==="mcq"?0:mk.g.mcq.length)+mk.g[k].indexOf(g)+1;
 try{Object.assign(mk.info,JSON.parse(localStorage.getItem("mk-info"))||{})}catch(e){}
 if(!mk.info.date){const d=new Date();mk.info.date=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 const mkSave=()=>{try{localStorage.setItem("mk-info",JSON.stringify(Object.assign({},mk.info,{date:""})))}catch(e){}};
 const dateK=v=>v?v.replace(/(\d+)-0?(\d+)-0?(\d+)/,"$1/$2/$3").replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]):"............";
 const mkPool=k=>(k==="mcq"?data.mcq.concat(data.quiz):data.solve).filter(x=>(!mk.ch||x.ch===mk.ch)&&(!mk.p||x.p===mk.p)&&(!mk.word||(x.q+(x.o||[]).join(" ")).includes(mk.word)));
-const mkSum=k=>mk.sel.filter(s=>s.k===k).reduce((a,s)=>a+(k==="mcq"?mk.mm:s.m),0);
+const mkSum=k=>mk.sel.filter(s=>s.k===k).reduce((a,s)=>a+s.m,0);
 const kn=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+const glabel=(k,g)=>"پ"+kn(gnum(k,g));
 const clean=t=>String(t||"").replace(/\s*\[[^\]A-Za-z]*\]/g,"").trim();
 const esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function closeMaker(){mk.open=false;document.body.classList.remove("maker");$("maker").hidden=true;$("mk").textContent="📝 دروستکردنی تاقیکردنەوە"}
@@ -607,12 +609,14 @@ function drawMaker(){
   const info=el("details","",box); info.open=true; el("summary","زانیاری سەری تاقیکردنەوە (پەروەردە، قوتابخانە، بەروار...)",info);
   field(info,"پەروەردە","dir"); field(info,"قوتابخانە","school"); field(info,"ساڵی خوێندن","year"); field(info,"ناوی تاقیکردنەوە","title"); field(info,"بابەت و پۆل","grade");
   field(info,"بەرواری تاقیکردنەوە","date","","date"); field(info,"پیتی وەشان (A، B...)","ver");
-  const mmL=el("label","نمرەی هەر پرسیارێکی هەڵبژاردن ",box); const mm=document.createElement("input");
+  const mmL=el("label","نمرەی ستاندارد بۆ پرسیاری نوێی هەڵبژاردن (دەتوانرێت بۆ هەر پرسیارێک بگۆڕدرێت) ",box); const mm=document.createElement("input");
   mm.type="number";mm.min="0.25";mm.step="0.25";mm.value=mk.mm;mm.onchange=()=>{mk.mm=Math.max(0.25,+mm.value||1);drawMaker()};mmL.append(mm);
   // ژمارەکان
   const a=mkSum("mcq"),b=mkSum("solve");
   const stat=el("p","هەڵبژاردن: "+a+" / "+T.mcq+" نمرە"+(T.solve?" · شیکاری: "+b+" / "+T.solve+" نمرە":"")+" · کۆ: "+(a+b)+" / "+T.total,box);
-  stat.className=(a+b===T.total)?"mkok":"mkwarn"; stat.dir="auto";
+  const empt=[];["mcq","solve"].forEach(k=>{if(k==="solve"&&!T.solve)return;mk.g[k].forEach(g=>{if(!mk.sel.some(s=>s.k===k&&s.g===g))empt.push(glabel(k,g))})});
+  if(empt.length)stat.textContent+=" · ⚠ بەتاڵ: "+empt.join("، ");
+  stat.className=(a+b===T.total&&!empt.length)?"mkok":"mkwarn"; stat.dir="auto";
   // فلتەر
   const f=el("div","",box,"tools");
   const kinds=[["mcq","هەڵبژاردن"]].concat(T.solve?[["solve","شیکاری"]]:[]);
@@ -623,18 +627,18 @@ function drawMaker(){
   sp.onchange=()=>{mk.p=+sp.value;drawMaker()}; f.append(sp);
   const sw=document.createElement("input"); sw.type="search"; sw.placeholder="گەڕان..."; sw.value=mk.word;
   sw.onchange=()=>{mk.word=sw.value.trim();drawMaker()}; box.append(sw);
-  if(mk.kind==="solve"){
-    el("b","پرسیاری شیکاری: ئەو پرسیارە هەڵبژێرە کە پرسیارەکانی تێدا زیاد دەکرێن",box);
-    const gb=el("div","",box,"tools");
-    mk.groups.forEach(g=>{const n=mk.sel.filter(s=>s.k==="solve"&&s.g===g);const b=el("button","پ"+kn(g)+" ("+n.length+" — "+n.reduce((a,s)=>a+s.m,0)+" نمرە)",gb,g===mk.grp?"on":"");b.onclick=()=>{mk.grp=g;drawMaker()}});
-    el("button","+ پرسیاری نوێ",gb).onclick=()=>{const g=Math.max(...mk.groups)+1;mk.groups.push(g);mk.grp=g;drawMaker()};
+  {
+    el("b",mk.kind==="mcq"?"پرسیاری هەڵبژاردن: ئەو پرسیارە هەڵبژێرە کە پرسیارەکانی تێدا زیاد دەکرێن":"پرسیاری شیکاری: ئەو پرسیارە هەڵبژێرە کە پرسیارەکانی تێدا زیاد دەکرێن",box);
+    const gb=el("div","",box,"tools"), K=mk.kind;
+    mk.g[K].forEach(g=>{const n=mk.sel.filter(s=>s.k===K&&s.g===g);const bt=el("button",glabel(K,g)+" ("+kn(n.length)+" — "+kn(n.reduce((a,s)=>a+s.m,0))+" نمرە)",gb,g===mk.cur[K]?"on":"");bt.onclick=()=>{mk.cur[K]=g;drawMaker()}});
+    el("button","+ پرسیاری نوێ",gb).onclick=()=>{const g=Math.max(...mk.g[K])+1;mk.g[K].push(g);mk.cur[K]=g;drawMaker()};
   }
   el("button","🎲 پڕکردنەوەی ماوە بە هەڕەمەکی ("+(mk.kind==="mcq"?"هەڵبژاردن":"شیکاری")+")",box,"opt").onclick=()=>{
     const pool=mix(mkPool(mk.kind).filter(x=>!mk.sel.some(s=>s.q===x)));
     if(mk.kind==="mcq"){
-      while(pool.length&&mkSum("mcq")<T.mcq)mk.sel.push({k:"mcq",q:pool.pop(),m:mk.mm});
+      while(pool.length&&mkSum("mcq")<T.mcq)mk.sel.push({k:"mcq",q:pool.pop(),m:mk.mm,g:mk.cur.mcq});
     }else{
-      while(pool.length&&mkSum("solve")<T.solve)mk.sel.push({k:"solve",q:pool.pop(),m:Math.min(5,T.solve-mkSum("solve")),g:mk.grp});
+      while(pool.length&&mkSum("solve")<T.solve)mk.sel.push({k:"solve",q:pool.pop(),m:Math.min(5,T.solve-mkSum("solve")),g:mk.cur.solve});
     }
     drawMaker();
   };
@@ -645,7 +649,8 @@ function drawMaker(){
   order.forEach(i=>{
     const s=mk.sel[i]; const r=el("section","",sl,"mkrow");
     const t=el("p",(s.k==="mcq"?"[هەڵبژاردن] ":"[شیکاری] ")+ltr(s.q.q),r,"mkq"); t.dir="auto";
-    if(s.k==="solve"){const gs=document.createElement("select");mk.groups.forEach(g=>{const o=el("option","پ"+kn(g),gs);o.value=g;if(g===s.g)o.selected=true});gs.onchange=()=>{s.g=+gs.value;drawMaker()};r.append(gs);const l=el("label","نمرە ",r);const n=document.createElement("input");n.type="number";n.min="0.5";n.step="0.5";n.value=s.m;n.onchange=()=>{s.m=Math.max(0.5,+n.value||1);drawMaker()};l.append(n)}
+    const gs=document.createElement("select");mk.g[s.k].forEach(g=>{const o=el("option",glabel(s.k,g),gs);o.value=g;if(g===s.g)o.selected=true});gs.onchange=()=>{s.g=+gs.value;drawMaker()};r.append(gs);
+    const l=el("label","نمرە ",r);const n=document.createElement("input");n.type="number";n.min="0.25";n.step="0.25";n.value=s.m;n.onchange=()=>{s.m=Math.max(0.25,+n.value||1);drawMaker()};l.append(n);
     el("button","لابردن",r).onclick=()=>{mk.sel.splice(i,1);drawMaker()};
   });
   // بانکی پرسیار
@@ -655,7 +660,7 @@ function drawMaker(){
     const r=el("section","",bl,"mkrow"); const on=mk.sel.some(s=>s.q===x);
     const t=el("p","بەند "+x.ch+"، کەرت "+x.p+" — "+ltr(x.q),r,"mkq"); t.dir="auto";
     el("button",on?"✓ هەڵبژێردرا":"زیادکردن",r,on?"on":"").onclick=()=>{
-      if(on)mk.sel=mk.sel.filter(s=>s.q!==x); else mk.sel.push({k:mk.kind,q:x,m:mk.kind==="mcq"?mk.mm:Math.min(5,Math.max(1,T.solve-mkSum("solve"))),g:mk.grp});
+      if(on)mk.sel=mk.sel.filter(s=>s.q!==x); else mk.sel.push({k:mk.kind,q:x,m:mk.kind==="mcq"?mk.mm:Math.min(5,Math.max(1,T.solve-mkSum("solve"))),g:mk.cur[mk.kind]});
       const y=scrollY; drawMaker(); scrollTo(0,y);
     };
   });
@@ -673,20 +678,21 @@ function paper(){
   const L=["أ","ب","ج","د","هـ","و","ز","ح"], txt=t=>esc(ltr(clean(t))).replace(/\n/g,"<br>");
   let n=0, h="";
   h+='<div class="head"><div class="hr"><b>'+esc(I.dir)+'</b><b>'+esc(I.school)+'</b></div><div class="hc"><b>'+esc(I.year)+'</b><b>'+esc(I.title)+'</b></div><div class="hl"><b>'+esc(I.grade)+'</b><b>بەروار: '+dateK(I.date)+'</b></div><div class="hr2"><span>ناوی خوێندکار /</span><i class="box w"></i></div><div class="hc2"><span>لق /</span><i class="box"></i></div><div class="hl2">'+esc(I.ver)+'</div></div>';
-  if(M.length){
-    h+='<div class="bar2"><span>پ١ — وەڵامی گونجاو هەڵبژێرە.</span><span>'+kn(M.length*mk.mm)+' نمرە</span></div>';
-    M.forEach(s=>{n++;h+='<div class="q"><p><b>'+n+'.</b> '+txt(s.q.q)+'</p><div class="opts">'+s.q.o.map((o,i)=>'<span class="o">'+"ABCD"[i]+'. '+esc(ltr(o))+'</span>').join("")+'</div></div>'});
-  }
-  const gs=[...new Set(S.map(s=>s.g||2))].sort((a,b)=>a-b);
-  gs.forEach(g=>{
-    const it=S.filter(s=>(s.g||2)===g);
-    h+='<div class="bar2"><span>پ'+kn(g)+' — وەڵامی ئەم پرسیارانە بنووسە.</span><span>'+kn(it.reduce((a,s)=>a+s.m,0))+' نمرە</span></div>';
+  const diff=new Set(M.map(s=>s.m)).size>1;
+  mk.g.mcq.forEach(g=>{
+    const it=M.filter(s=>s.g===g); if(!it.length)return; n=0;
+    h+='<div class="bar2"><span>'+glabel("mcq",g)+' — وەڵامی گونجاو هەڵبژێرە.</span><span>'+kn(it.reduce((a,s)=>a+s.m,0))+' نمرە</span></div>';
+    it.forEach(s=>{n++;h+='<div class="q"><p><b>'+n+'.</b> '+txt(s.q.q)+(diff?' <span class="mark">('+kn(s.m)+' نمرە)</span>':'')+'</p><div class="opts">'+s.q.o.map((o,i)=>'<span class="o">'+"ABCD"[i]+'. '+esc(ltr(o))+'</span>').join("")+'</div></div>'});
+  });
+  mk.g.solve.forEach(g=>{
+    const it=S.filter(s=>s.g===g); if(!it.length)return;
+    h+='<div class="bar2"><span>'+glabel("solve",g)+' — وەڵامی ئەم پرسیارانە بنووسە.</span><span>'+kn(it.reduce((a,s)=>a+s.m,0))+' نمرە</span></div>';
     it.forEach((s,i)=>{h+='<div class="q"><p><b>'+L[i]+'.</b> '+txt(s.q.q)+' <span class="mark">('+kn(s.m)+' نمرە)</span></p><div class="space"></div></div>'});
   });
   if(mk.key&&mk.sel.length){
-    n=0; h+='<div class="brk"></div><h1>وەڵامەکان (تەنها بۆ مامۆستا)</h1>';
-    if(M.length)h+='<p>'+M.map(s=>{n++;return n+": <b>"+"ABCD"[s.q.c]+"</b>"}).join(" &nbsp;·&nbsp; ")+'</p>';
-    gs.forEach(g=>S.filter(s=>(s.g||2)===g).forEach((s,i)=>{h+='<div class="q"><p><b>پ'+kn(g)+' '+L[i]+'</b> ('+kn(s.m)+' نمرە)</p><div class="ans">'+txt(s.q.s||"")+'</div></div>'}));
+    h+='<div class="brk"></div><h1>وەڵامەکان (تەنها بۆ مامۆستا)</h1>';
+    mk.g.mcq.forEach(g=>{const it=M.filter(s=>s.g===g); if(it.length){n=0;h+='<p><b>'+glabel("mcq",g)+':</b> <span dir="ltr">'+it.map(s=>{n++;return n+": <b>"+"ABCD"[s.q.c]+"</b>"}).join(" &nbsp;·&nbsp; ")+'</span></p>'}});
+    mk.g.solve.forEach(g=>S.filter(s=>s.g===g).forEach((s,i)=>{h+='<div class="q"><p><b>'+glabel("solve",g)+' '+L[i]+'</b> ('+kn(s.m)+' نمرە)</p><div class="ans">'+txt(s.q.s||"")+'</div></div>'}));
   }
   return h;
 }
