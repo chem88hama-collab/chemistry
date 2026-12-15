@@ -113,10 +113,12 @@ body.other #cats,body.other #views,body.other #random,body.other #search{display
 <label>ژمارەی کۆد <input id="cn" type="number" min="1" max="50" value="1"></label>
 <label>ماوە بە ڕۆژ (٠ = بێ سنوور) <input id="cd" type="number" min="0" value="365"></label>
 <label>چەند ئامێر بتوانێت بەکاری بهێنێت <input id="cm" type="number" min="1" max="5" value="2"></label>
-<input id="cnote" placeholder="تێبینی (بۆ نموونە ناوی خوێندکار)">
+<textarea id="cnames" rows="4" placeholder="ناوی خوێندکارەکان: هەر ناوێک لە دێڕێک (بۆ هەر ناوێک کۆدێکی جیا دروست دەبێت)" dir="auto"></textarea>
+<input id="cnote" placeholder="یان تێبینییەک بۆ ئەو کۆدانەی بەبێ ناو دروست دەکرێن">
 <button id="cgen" class="opt">دروستکردنی کۆد</button>
 <pre id="cnew" dir="ltr" style="white-space:pre-wrap;user-select:all"></pre>
 <button id="ccopy" class="opt" hidden>کۆپیکردنی کۆدەکان</button>
+<input id="cfind" placeholder="گەڕان لە کۆدەکان بە ناو یان کۆد..." dir="auto">
 <div id="clist"></div>
 </section>
 <section id="admin" hidden>
@@ -487,13 +489,16 @@ $("import").onclick=async()=>{
 // ---- کۆدەکان (تەنها ئەدمین)
 const AL="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const genCode=()=>{const a=new Uint8Array(8);crypto.getRandomValues(a);return [...a].map(x=>AL[x%AL.length]).join("")};
+$("cfind").oninput=()=>listCodes();
 const dash=c=>c.slice(0,4)+"-"+c.slice(4);
 $("cgen").onclick=async()=>{
+  const names=$("cnames").value.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,300);
   const n=Math.max(1,Math.min(50,+$("cn").value||1)), days=+$("cd").value||0;
-  const rows=Array.from({length:n},()=>({code:genCode(),role:$("crole").value,max_devices:+$("cm").value||2,days:days>0?days:null,note:$("cnote").value.trim()||null}));
+  const mk=note=>({code:genCode(),role:$("crole").value,max_devices:+$("cm").value||2,days:days>0?days:null,note});
+  const rows=names.length?names.map(nm=>mk(nm)):Array.from({length:n},()=>mk($("cnote").value.trim()||null));
   try{
     await api("/rest/v1/codes","POST",rows);
-    $("cnew").textContent=rows.map(r=>dash(r.code)).join("\n"); $("ccopy").hidden=false;
+    $("cnew").textContent=rows.map(r=>(r.note?r.note+" — ":"")+dash(r.code)).join("\n"); $("ccopy").hidden=false; $("cnames").value="";
     say("کۆدەکان دروست کران ✅"); listCodes();
   }catch(e){say("هەڵە: "+e.message)}
 };
@@ -503,10 +508,11 @@ $("ccopy").onclick=()=>{
 async function listCodes(){
   const box2=$("clist"); box2.innerHTML="";
   try{
-    const cs=await api("/rest/v1/codes?select=*&order=created_at.desc&limit=100");
-    const ms=await api("/rest/v1/members?select=code&limit=1000");
+    const cs=await api("/rest/v1/codes?select=*&order=created_at.desc&limit=1000");
+    const ms=await api("/rest/v1/members?select=code&limit=3000");
     const used={}; ms.forEach(m=>used[m.code]=(used[m.code]||0)+1);
-    cs.forEach(c=>{
+    const f=($("cfind").value||"").trim().toLowerCase().replace(/-/g,"");
+    cs.filter(c=>!f||((c.note||"")+c.code).toLowerCase().includes(f)).forEach(c=>{
       const row=el("div","",box2,"tools"); row.style.alignItems="center";
       const tx=el("span",dash(c.code)+" · "+ROLES[c.role]+" · "+(used[c.code]||0)+"/"+c.max_devices+(c.days?" · "+c.days+" ڕۆژ":"")+(c.note?" · "+c.note:"")+(c.disabled?" · ڕاگیراوە":""),row);
       tx.dir="auto";
