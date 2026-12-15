@@ -82,6 +82,13 @@ body.other #cats,body.other #views,body.other #random,body.other #search{display
 body.lock main{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body.lock input,body.lock textarea{-webkit-user-select:text;user-select:text}
 @media print{body{display:none!important}}
+body.maker #search,body.maker #kinds,body.maker #chapters,body.maker #parts,body.maker #cats,body.maker #views,body.maker #random,body.maker #content{display:none}
+#mk{border-bottom:4px solid #ffd000}
+#maker{display:flex;flex-direction:column;gap:8px}
+.mkrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px}
+.mkq{flex:1 1 200px;margin:0;font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.mkrow input[type=number]{width:70px}
+.mkok{color:#0a5c0a;font-weight:700}.mkwarn{color:#8a2b00;font-weight:700}
 </style>
 </head>
 <body class="lock">
@@ -140,6 +147,8 @@ body.lock input,body.lock textarea{-webkit-user-select:text;user-select:text}
 <button id="import" class="opt" hidden>ناردنی پرسیارەکانی ناو فایل بۆ داتابەیس</button>
 </section>
 <p id="msg" role="status"></p>
+<button id="mk" class="opt" hidden>📝 دروستکردنی تاقیکردنەوە</button>
+<section id="maker" hidden></section>
 <input id="search" type="search" placeholder="گەڕان لە پرسیارەکان...">
 <nav id="kinds">
 <button data-k="mcq">پرسیاری<br>هەڵبژاردن</button>
@@ -431,6 +440,8 @@ async function refreshMe(){
   $("mestat").textContent=me.role==="admin"?"چوویتە ژوورەوە وەک ئەدمین.":me.role?("کۆدەکەت چالاکە ("+ROLES[me.role]+")"+(exp?" — تا "+new Date(exp).toLocaleDateString("en-GB"):"")+"."):"کۆدت نییە: تەنها بەندی ١ کەرتی ١ دەکرێتەوە.";
   $("admin").hidden=!(me.role==="admin"||me.role==="teacher");
   $("codes").hidden=me.role!=="admin";
+  $("mk").hidden=!(me.role==="admin"||me.role==="teacher");
+  if($("mk").hidden&&window.closeMaker)closeMaker();
   if(me.role==="admin")listCodes();
 }
 async function redeem(c){
@@ -554,6 +565,125 @@ async function listCodes(){
   }catch(e){el("p","لیستی کۆدەکان نەهات: "+e.message,box2)}
 }
 data.solve=[]; data.quiz=[]; (async()=>{await refreshMe();await load()})();
+</script>
+<script>
+// دروستکردنی تاقیکردنەوە (تەنها مامۆستا و ئەدمین)
+const MK_TYPES={
+ "20h":{name:"٢٠ نمرە — نیوەی هەڵبژاردن و نیوەی شیکاری",total:20,mcq:10,solve:10},
+ "60h":{name:"٦٠ نمرە — نیوەی هەڵبژاردن و نیوەی شیکاری",total:60,mcq:30,solve:30},
+ "20m":{name:"٢٠ نمرە — هەمووی هەڵبژاردن",total:20,mcq:20,solve:0}
+};
+const mk={type:"20h",kind:"mcq",ch:0,p:0,word:"",mm:1,sel:[],info:{title:"تاقیکردنەوەی کیمیا",school:"",grade:"پۆلی دوازدە",date:"",time:""},key:true,open:false};
+const mkPool=k=>(k==="mcq"?data.mcq.concat(data.quiz):data.solve).filter(x=>(!mk.ch||x.ch===mk.ch)&&(!mk.p||x.p===mk.p)&&(!mk.word||(x.q+(x.o||[]).join(" ")).includes(mk.word)));
+const mkSum=k=>mk.sel.filter(s=>s.k===k).reduce((a,s)=>a+(k==="mcq"?mk.mm:s.m),0);
+const esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function closeMaker(){mk.open=false;document.body.classList.remove("maker");$("maker").hidden=true;$("mk").textContent="📝 دروستکردنی تاقیکردنەوە"}
+function toggleMaker(){
+  mk.open=!mk.open;
+  document.body.classList.toggle("maker",mk.open);
+  $("maker").hidden=!mk.open;
+  $("mk").textContent=mk.open?"⬅ گەڕانەوە بۆ پرسیارەکان":"📝 دروستکردنی تاقیکردنەوە";
+  if(mk.open)drawMaker();
+}
+$("mk").onclick=toggleMaker;
+function field(parent,label,key,ph){
+  const l=el("label",label,parent); const i=document.createElement("input");
+  i.value=mk.info[key]; i.placeholder=ph||""; i.dir="auto"; i.oninput=()=>mk.info[key]=i.value; l.append(i);
+}
+function drawMaker(){
+  const box=$("maker"); box.innerHTML="";
+  const T=MK_TYPES[mk.type];
+  el("b","دروستکردنی تاقیکردنەوە",box);
+  const ts=document.createElement("select");
+  for(const k in MK_TYPES){const o=el("option",MK_TYPES[k].name,ts);o.value=k;if(k===mk.type)o.selected=true}
+  ts.onchange=()=>{mk.type=ts.value;if(!MK_TYPES[mk.type].solve){mk.sel=mk.sel.filter(s=>s.k==="mcq");mk.kind="mcq"}drawMaker()};
+  box.append(ts);
+  const info=el("details","",box); el("summary","زانیاری سەری تاقیکردنەوە",info);
+  field(info,"ناونیشان","title"); field(info,"قوتابخانە","school"); field(info,"پۆل","grade");
+  field(info,"بەروار","date","بۆ نموونە ٢٠٢٦/١/١٥"); field(info,"ماوە","time","بۆ نموونە کاتژمێرێک");
+  const mmL=el("label","نمرەی هەر پرسیارێکی هەڵبژاردن ",box); const mm=document.createElement("input");
+  mm.type="number";mm.min="0.25";mm.step="0.25";mm.value=mk.mm;mm.onchange=()=>{mk.mm=Math.max(0.25,+mm.value||1);drawMaker()};mmL.append(mm);
+  // ژمارەکان
+  const a=mkSum("mcq"),b=mkSum("solve");
+  const stat=el("p","هەڵبژاردن: "+a+" / "+T.mcq+" نمرە"+(T.solve?" · شیکاری: "+b+" / "+T.solve+" نمرە":"")+" · کۆ: "+(a+b)+" / "+T.total,box);
+  stat.className=(a+b===T.total)?"mkok":"mkwarn"; stat.dir="auto";
+  // فلتەر
+  const f=el("div","",box,"tools");
+  const kinds=[["mcq","هەڵبژاردن"]].concat(T.solve?[["solve","شیکاری"]]:[]);
+  kinds.forEach(([k,t])=>el("button",t,f,k===mk.kind?"on":"").onclick=()=>{mk.kind=k;drawMaker()});
+  const sc=document.createElement("select"); [["0","هەموو بەندەکان"]].concat([...Array(8)].map((_,i)=>[""+(i+1),"بەندی "+(i+1)])).forEach(([v,t])=>{const o=el("option",t,sc);o.value=v;if(+v===mk.ch)o.selected=true});
+  sc.onchange=()=>{mk.ch=+sc.value;mk.p=0;drawMaker()}; f.append(sc);
+  const sp=document.createElement("select"); [["0","هەموو کەرتەکان"]].concat(mk.ch?[...Array(partCounts[mk.ch-1])].map((_,i)=>[""+(i+1),"کەرتی "+(i+1)]):[]).forEach(([v,t])=>{const o=el("option",t,sp);o.value=v;if(+v===mk.p)o.selected=true});
+  sp.onchange=()=>{mk.p=+sp.value;drawMaker()}; f.append(sp);
+  const sw=document.createElement("input"); sw.type="search"; sw.placeholder="گەڕان..."; sw.value=mk.word;
+  sw.onchange=()=>{mk.word=sw.value.trim();drawMaker()}; box.append(sw);
+  el("button","🎲 پڕکردنەوەی ماوە بە هەڕەمەکی ("+(mk.kind==="mcq"?"هەڵبژاردن":"شیکاری")+")",box,"opt").onclick=()=>{
+    const pool=mix(mkPool(mk.kind).filter(x=>!mk.sel.some(s=>s.q===x)));
+    if(mk.kind==="mcq"){
+      while(pool.length&&mkSum("mcq")<T.mcq)mk.sel.push({k:"mcq",q:pool.pop(),m:mk.mm});
+    }else{
+      while(pool.length&&mkSum("solve")<T.solve)mk.sel.push({k:"solve",q:pool.pop(),m:Math.min(5,T.solve-mkSum("solve"))});
+    }
+    drawMaker();
+  };
+  // پرسیارە هەڵبژێردراوەکان
+  el("b","هەڵبژێردراوەکان ("+mk.sel.length+")",box);
+  const sl=el("div","",box);
+  const order=mk.sel.map((s,i)=>i).sort((x,y)=>(mk.sel[x].k==="solve")-(mk.sel[y].k==="solve"));
+  order.forEach(i=>{
+    const s=mk.sel[i]; const r=el("section","",sl,"mkrow");
+    const t=el("p",(s.k==="mcq"?"[هەڵبژاردن] ":"[شیکاری] ")+ltr(s.q.q),r,"mkq"); t.dir="auto";
+    if(s.k==="solve"){const l=el("label","نمرە ",r);const n=document.createElement("input");n.type="number";n.min="0.5";n.step="0.5";n.value=s.m;n.onchange=()=>{s.m=Math.max(0.5,+n.value||1);drawMaker()};l.append(n)}
+    el("button","لابردن",r).onclick=()=>{mk.sel.splice(i,1);drawMaker()};
+  });
+  // بانکی پرسیار
+  const pool=mkPool(mk.kind); el("b","بانکی پرسیارەکان ("+pool.length+")",box);
+  const bl=el("div","",box);
+  pool.slice(0,200).forEach(x=>{
+    const r=el("section","",bl,"mkrow"); const on=mk.sel.some(s=>s.q===x);
+    const t=el("p","بەند "+x.ch+"، کەرت "+x.p+" — "+ltr(x.q),r,"mkq"); t.dir="auto";
+    el("button",on?"✓ هەڵبژێردرا":"زیادکردن",r,on?"on":"").onclick=()=>{
+      if(on)mk.sel=mk.sel.filter(s=>s.q!==x); else mk.sel.push({k:mk.kind,q:x,m:mk.kind==="mcq"?mk.mm:Math.min(5,Math.max(1,T.solve-mkSum("solve")))});
+      const y=scrollY; drawMaker(); scrollTo(0,y);
+    };
+  });
+  if(pool.length>200)el("p","تەنها ٢٠٠ پرسیاری یەکەم پیشان دراوە. بەند یان کەرتێک هەڵبژێرە.",bl);
+  // دەرچوون
+  const kl=el("label","",box); const kc=document.createElement("input"); kc.type="checkbox"; kc.checked=mk.key; kc.onchange=()=>mk.key=kc.checked;
+  kl.append(kc," لاپەڕەی وەڵامەکان (بۆ مامۆستا) لە کۆتاییدا بێت");
+  el("button","🖨 چاپکردن / هەڵگرتن بە PDF",box,"opt").onclick=()=>out(true);
+  el("button","👁 پێشبینین",box,"opt").onclick=()=>out(false);
+  el("button","🗑 پاککردنەوەی هەموو هەڵبژاردنەکان",box,"opt").onclick=()=>{mk.sel=[];drawMaker()};
+}
+function paper(){
+  const T=MK_TYPES[mk.type], I=mk.info;
+  const M=mk.sel.filter(s=>s.k==="mcq"), S=mk.sel.filter(s=>s.k==="solve");
+  let n=0, h="";
+  h+='<div class="head"><h1>'+esc(I.title)+'</h1><table class="meta"><tr><td>قوتابخانە: '+esc(I.school)+'</td><td>'+esc(I.grade)+'</td><td>بەروار: '+esc(I.date)+'</td></tr><tr><td>ماوە: '+esc(I.time)+'</td><td>کۆی نمرە: '+T.total+'</td><td>ناوی قوتابی: ......................</td></tr></table></div>';
+  if(M.length){
+    h+='<h2>بەشی یەکەم: پرسیاری هەڵبژاردن ('+M.length*mk.mm+' نمرە — هەر پرسیارێک '+mk.mm+' نمرە)</h2>';
+    M.forEach(s=>{n++;h+='<div class="q"><p><b>'+n+'.</b> '+esc(ltr(s.q.q)).replace(/\n/g,"<br>")+'</p><div class="opts">'+s.q.o.map((o,i)=>'<div><b class="lab">'+"ABCD"[i]+'</b> '+esc(ltr(o))+'</div>').join("")+'</div></div>'});
+  }
+  if(S.length){
+    h+='<h2>بەشی دووەم: پرسیاری شیکاری ('+S.reduce((a,s)=>a+s.m,0)+' نمرە)</h2>';
+    S.forEach(s=>{n++;h+='<div class="q"><p><b>'+n+'.</b> '+esc(ltr(s.q.q)).replace(/\n/g,"<br>")+' <span class="mark">('+s.m+' نمرە)</span></p><div class="space"></div></div>'});
+  }
+  if(mk.key&&mk.sel.length){
+    n=0; h+='<div class="brk"></div><h1>وەڵامەکان (تەنها بۆ مامۆستا)</h1>';
+    if(M.length)h+='<p>'+M.map(s=>{n++;return n+": <b>"+"ABCD"[s.q.c]+"</b>"}).join(" &nbsp;·&nbsp; ")+'</p>';
+    S.forEach(s=>{n++;h+='<div class="q"><p><b>'+n+'.</b> ('+s.m+' نمرە)</p><div class="ans">'+esc(ltr(s.q.s||"")).replace(/\n/g,"<br>")+'</div></div>'});
+  }
+  return h;
+}
+function out(doPrint){
+  if(!mk.sel.length)return say("سەرەتا پرسیار هەڵبژێرە.");
+  const css='body{font-family:Tahoma,"Noto Naskh Arabic",Arial,sans-serif;margin:0 auto;max-width:820px;padding:16px;color:#000;line-height:1.9}h1{text-align:center;font-size:22px;margin:6px 0}h2{font-size:16px;border-bottom:2px solid #000;padding-bottom:3px;margin:18px 0 8px}.meta{width:100%;border-collapse:collapse;margin:6px 0}.meta td{border:1px solid #000;padding:4px 8px;font-size:14px}.q{break-inside:avoid;margin:10px 0}.opts{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;padding-right:18px}.lab{display:inline-block;width:20px;line-height:20px;text-align:center;border:1.5px solid #000;border-radius:50%;font-size:12px;margin-left:6px}.space{height:120px;border-bottom:1px dotted #777}.mark{font-size:13px}.ans{background:#f2f2f2;padding:6px 10px;border-radius:6px}.brk{break-before:page;page-break-before:always}.bar{text-align:center;margin-bottom:10px}.bar button{font-size:16px;padding:8px 18px}@media print{.bar{display:none}@page{margin:14mm}body{padding:0}}';
+  const w=open("","_blank");
+  if(!w)return say("وێبگەڕ پەنجەرەی نوێی بلۆک کرد. ڕێگەی پێ بدە و دووبارە تاقی بکەرەوە.");
+  w.document.write('<!doctype html><html lang="ckb" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(mk.info.title)+'</title><style>'+css+'</style></head><body><div class="bar"><button onclick="print()">🖨 چاپکردن / PDF</button></div>'+paper()+'</body></html>');
+  w.document.close();
+  if(doPrint)setTimeout(()=>{try{w.focus();w.print()}catch(e){}},500);
+}
 </script>
 </body>
 </html>
