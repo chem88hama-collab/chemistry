@@ -101,6 +101,7 @@ body.other #cats,body.other #views,body.other #random,body.other #search{display
 <b>کۆدی چالاککردن</b>
 <input id="code" placeholder="کۆدەکە لێرە بنووسە" dir="ltr" autocapitalize="characters" autocomplete="off">
 <button id="redeem" class="opt">چالاککردنی کۆد</button>
+<div id="buy"></div>
 <details><summary>چوونەژوورەوەی ئەدمین</summary>
 <input id="email" type="email" placeholder="ئیمەیڵ" dir="ltr">
 <input id="pass" type="password" placeholder="وشەی نهێنی" dir="ltr">
@@ -226,11 +227,24 @@ function optBtn(parent,i,text){
   el("span","ABCD"[i],b,"lab"); el("bdi",text,b);
   return b;
 }
+const PHONE="9647732654994", PHONE_SHOW="07732654994";
+function buyBlock(parent){
+  const d=el("div","",parent);
+  el("p","💳 کڕینی کۆد: خوێندکار 10,000 دینار بۆ ساڵێک (هەموو بەشەکان) · مامۆستا 50,000 دینار بۆ ساڵێک.",d);
+  const go=(u)=>{open(u,"_blank")||(location.href=u)};
+  const msg=who=>"سڵاو مامۆستا، دەمەوێت کۆدی گەنجینەی کیمیا بکڕم ("+who+")";
+  el("button","کڕینی کۆدی خوێندکار — WhatsApp",d,"opt").onclick=()=>go("https://wa.me/"+PHONE+"?text="+encodeURIComponent(msg("خوێندکار")));
+  el("button","کڕینی کۆدی مامۆستا — WhatsApp",d,"opt").onclick=()=>go("https://wa.me/"+PHONE+"?text="+encodeURIComponent(msg("مامۆستا")));
+  el("button","پەیوەندی بە Telegram",d,"opt").onclick=()=>go("https://t.me/+"+PHONE);
+  const p=el("p","ژمارە: "+PHONE_SHOW+" — پارەدان بە کاردی ڕافیدەین یان AsiaPay بۆ هەمان ژمارە. دوای پارەدان، کۆدەکەت بۆ دەنێردرێت.",d);
+  p.dir="auto";
+}
 function lockBox(){
   const s=el("section","",box);
   el("p","🔒 ئەم بەشە تەنها بە کۆد دەکرێتەوە. بەندی ١ کەرتی ١ بەخۆڕایییە.",s);
   const i=el("input","",s); i.placeholder="کۆدەکە لێرە بنووسە"; i.dir="ltr"; i.autocapitalize="characters";
   el("button","چالاککردن",s,"opt").onclick=()=>redeem(i.value);
+  buyBlock(s);
 }
 function drawExam(){
   box.innerHTML="";
@@ -350,6 +364,7 @@ const KEY="sb_publishable_jslO9JJUjRnTQdeQbj7cDg_uSOu4TIt";
 const builtIn=data.mcq.slice();
 let admin=null, sess=null, pend=null, editing=null;
 const say=t=>$("msg").textContent=t;
+buyBlock($("buy"));
 
 // ---- دانیشتن: میوان/ئەندام بە هەژماری ناسراو (anonymous)، ئەدمین بە ئیمەیڵ
 const jwt=t=>{try{return JSON.parse(atob(t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")))}catch(e){return {}}};
