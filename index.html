@@ -735,7 +735,8 @@ mk.chs=[];mk.ps={};
 const inSel=x=>(!mk.chs.length||mk.chs.includes(x.ch))&&(!(mk.ps[x.ch]&&mk.ps[x.ch].length)||mk.ps[x.ch].includes(x.p));
 const CAT_SHORT={wazari:"وزاری",rebari:"ڕێبەری",sarkawt:"م.سەرکەوت",rahenan:"ڕاهێنان"};
 const srcLabel=x=>x.ex?x.src:"بەندی "+x.ch+" کەرتی "+x.p;
-const mkPool=k=>(k==="mcq"?data.mcq.concat(data.quiz,exPool().filter(x=>bk().includes(x.q))):data.solve).filter(x=>(!mk.basketOnly||bk().includes(x.q))&&(x.ex||inSel(x))&&(!mk.word||(x.q+(x.o||[]).join(" ")).includes(mk.word)));
+const mkMatch=x=>{const cs=mk.chs.length>0,bo=mk.basketOnly,ib=bk().includes(x.q);if(!cs&&!bo)return !x.ex||ib;return (bo&&ib)||(cs&&!x.ex&&inSel(x))};
+const mkPool=k=>(k==="mcq"?data.mcq.concat(data.quiz,exPool().filter(x=>bk().includes(x.q))):data.solve).filter(x=>mkMatch(x)&&(!mk.word||(x.q+(x.o||[]).join(" ")).includes(mk.word)));
 const mkSum=k=>mk.sel.filter(s=>s.k===k).reduce((a,s)=>a+s.m,0);
 const kn=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
 const glabel=(k,g)=>"پ"+kn(gnum(k,g));
@@ -799,6 +800,16 @@ function drawMaker(){
     const gb=el("div","",box,"tools"), K=mk.kind;
     mk.g[K].forEach(g=>{const n=mk.sel.filter(s=>s.k===K&&s.g===g);const bt=el("button",(lang==="en"?"Q"+gnum(K,g)+" ("+n.length+" — "+n.reduce((a,s)=>a+s.m,0)+" marks)":glabel(K,g)+" ("+kn(n.length)+" — "+kn(n.reduce((a,s)=>a+s.m,0))+" نمرە)"),gb,g===mk.cur[K]?"on":"");bt.onclick=()=>{mk.cur[K]=g;drawMaker()}});
     el("button","+ پرسیاری نوێ",gb).onclick=()=>{const g=Math.max(...mk.g[K])+1;mk.g[K].push(g);mk.cur[K]=g;drawMaker()};
+    if(mk.g[K].length>1){
+      const cg=mk.cur[K],dg=el("button","🗑 سڕینەوەی "+glabel(K,cg),gb);
+      dg.onclick=()=>{
+        const has=mk.sel.some(s=>s.k===K&&s.g===cg);
+        if(has&&!dg.dataset.s){dg.dataset.s=1;dg.textContent=tr("دڵنیایت؟ پرسیارەکانی دەچنە گرووپی یەکەم");return}
+        const rest=mk.g[K].filter(g=>g!==cg);
+        mk.sel.forEach(s=>{if(s.k===K&&s.g===cg)s.g=rest[0]});
+        mk.g[K]=rest;mk.cur[K]=rest[0];drawMaker();
+      };
+    }
   }
   el("button","🎲 پڕکردنەوەی ماوە بە هەڕەمەکی ("+(mk.kind==="mcq"?"هەڵبژاردن":"شیکاری")+")",box,"opt").onclick=()=>{
     const pool=mix(mkPool(mk.kind).filter(x=>!mk.sel.some(s=>s.q===x)));
