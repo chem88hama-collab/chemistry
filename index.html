@@ -339,7 +339,7 @@ function drawExam(){
       const sb=el("button","شیکار",card);sb.onclick=()=>sol.hidden=!sol.hidden;card.append(sol);
     }
     const it={q:x0.q,kind:"exam"};
-    if(!x0.t&&!x0.img&&window.basketBtn)basketBtn(card,it);
+    if(window.basketBtn)basketBtn(card,it);
     if(window.reportBtn)reportBtn(card,{q:"["+e.year+" #"+(n+1)+"] "+x0.q,kind:"exam"});
   });
   el("button",done?"دووبارە تاقی بکەرەوە":"تەواوم کرد",box,"opt").onclick=()=>{
@@ -730,8 +730,12 @@ if(!mk.info.date){const d=new Date();mk.info.date=d.getFullYear()+"-"+String(d.g
 const mkSave=()=>{try{localStorage.setItem("mk-info",JSON.stringify(Object.assign({},mk.info,{date:""})))}catch(e){}};
 const dateK=v=>v?v.replace(/(\d+)-0?(\d+)-0?(\d+)/,"$1/$2/$3").replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]):"............";
 const MK_FONTS=["Noto Naskh Arabic","Noto Kufi Arabic","Noto Sans Arabic","Vazirmatn","Amiri","Scheherazade New","Lateef","Unikurd Jino","Tahoma"];
-window.exPool=()=>{const o=[];(EXAMS||[]).forEach(e=>e.q.forEach(x=>{if(!x.t&&!x.img)o.push({q:x.q,o:x.o,c:x.c,s:"",ch:0,p:0,kind:"mcq",ex:1})}));return o};
-const mkPool=k=>(k==="mcq"?data.mcq.concat(data.quiz,exPool().filter(x=>bk().includes(x.q))):data.solve).filter(x=>(!mk.basketOnly||bk().includes(x.q))&&(x.ex||(!mk.ch||x.ch===mk.ch)&&(!mk.p||x.p===mk.p))&&(!mk.word||(x.q+(x.o||[]).join(" ")).includes(mk.word)));
+window.exPool=()=>{const o=[];(EXAMS||[]).forEach(e=>e.q.forEach(x=>{o.push({q:x.q,o:x.o,c:x.c,t:x.t,img:x.img,s:"",ch:0,p:0,kind:"mcq",ex:1,src:"ساڵی "+e.year+" · "+tr(e.round)})}));return o};
+mk.chs=[];mk.ps={};
+const inSel=x=>(!mk.chs.length||mk.chs.includes(x.ch))&&(!(mk.ps[x.ch]&&mk.ps[x.ch].length)||mk.ps[x.ch].includes(x.p));
+const CAT_SHORT={wazari:"وزاری",rebari:"ڕێبەری",sarkawt:"م.سەرکەوت",rahenan:"ڕاهێنان"};
+const srcLabel=x=>{if(x.ex)return x.src;const c=catsOf(x).filter(k=>CAT_SHORT[k]).map(k=>CAT_SHORT[k]);return c.length?c.join(" · "):"بەند "+x.ch+"، کەرت "+x.p};
+const mkPool=k=>(k==="mcq"?data.mcq.concat(data.quiz,exPool().filter(x=>bk().includes(x.q))):data.solve).filter(x=>(!mk.basketOnly||bk().includes(x.q))&&(x.ex||inSel(x))&&(!mk.word||(x.q+(x.o||[]).join(" ")).includes(mk.word)));
 const mkSum=k=>mk.sel.filter(s=>s.k===k).reduce((a,s)=>a+s.m,0);
 const kn=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
 const glabel=(k,g)=>"پ"+kn(gnum(k,g));
@@ -777,10 +781,16 @@ function drawMaker(){
   const f=el("div","",box,"tools");
   const kinds=[["mcq","هەڵبژاردن"]].concat(T.solve?[["solve","شیکاری"]]:[]);
   kinds.forEach(([k,t])=>el("button",t,f,k===mk.kind?"on":"").onclick=()=>{mk.kind=k;drawMaker()});
-  const sc=document.createElement("select"); [["0","هەموو بەندەکان"]].concat([...Array(8)].map((_,i)=>[""+(i+1),"بەندی "+(i+1)])).forEach(([v,t])=>{const o=el("option",t,sc);o.value=v;if(+v===mk.ch)o.selected=true});
-  sc.onchange=()=>{mk.ch=+sc.value;mk.p=0;drawMaker()}; f.append(sc);
-  const sp=document.createElement("select"); [["0","هەموو کەرتەکان"]].concat(mk.ch?[...Array(partCounts[mk.ch-1])].map((_,i)=>[""+(i+1),"کەرتی "+(i+1)]):[]).forEach(([v,t])=>{const o=el("option",t,sp);o.value=v;if(+v===mk.p)o.selected=true});
-  sp.onchange=()=>{mk.p=+sp.value;drawMaker()}; f.append(sp);
+  {
+    const cr=el("div","",box,"tools");
+    el("button","هەموو بەندەکان",cr,mk.chs.length?"":"on").onclick=()=>{mk.chs=[];mk.ps={};drawMaker()};
+    for(let c=1;c<=8;c++)el("button","بەندی "+c,cr,mk.chs.includes(c)?"on":"").onclick=()=>{mk.chs=mk.chs.includes(c)?mk.chs.filter(y=>y!==c):mk.chs.concat(c).sort((p,q)=>p-q);if(!mk.chs.includes(c))delete mk.ps[c];drawMaker()};
+    mk.chs.forEach(c=>{
+      const pr=el("div","",box,"tools");el("small","کەرتەکانی بەندی "+c+": (هیچ دیاری نەکەیت = هەموو)",pr).style.width="100%";
+      const cur=mk.ps[c]||[];
+      for(let p=1;p<=partCounts[c-1];p++)el("button","کەرتی "+p,pr,cur.includes(p)?"on":"").onclick=()=>{const a=mk.ps[c]||[];mk.ps[c]=a.includes(p)?a.filter(y=>y!==p):a.concat(p);drawMaker()};
+    });
+  }
   {const bl=el("label","",box);const bc=document.createElement("input");bc.type="checkbox";bc.checked=!!mk.basketOnly;bc.onchange=()=>{mk.basketOnly=bc.checked;drawMaker()};bl.append(bc," "+tr("تەنها ئەو پرسیارانەی بۆ لیستی تاقیکردنەوە هەڵمگرتوون")+" ("+bk().length+")")}
   const sw=document.createElement("input"); sw.type="search"; sw.placeholder=tr("گەڕان..."); sw.value=mk.word;
   sw.onchange=()=>{mk.word=sw.value.trim();drawMaker()}; box.append(sw);
@@ -815,13 +825,13 @@ function drawMaker(){
   const bl=el("div","",box);
   pool.slice(0,200).forEach(x=>{
     const r=el("section","",bl,"mkrow"); const on=mk.sel.some(s=>s.q===x);
-    const t=el("p",tr("بەند "+x.ch+"، کەرت "+x.p)+" — "+(lang==="en"&&x.en?x.en.q:ltr(x.q)),r,"mkq"); t.dir="auto";
+    const t=el("p",tr(srcLabel(x))+" — "+(lang==="en"&&x.en?x.en.q:ltr(x.q)),r,"mkq"); t.dir="auto";
     el("button",on?"✓ هەڵبژێردرا":"زیادکردن",r,on?"on":"").onclick=()=>{
       if(on)mk.sel=mk.sel.filter(s=>s.q!==x); else mk.sel.push({k:mk.kind,q:x,m:mk.kind==="mcq"?mk.mm:Math.min(5,Math.max(1,T.solve-mkSum("solve"))),g:mk.cur[mk.kind]});
       const y=scrollY; drawMaker(); scrollTo(0,y);
     };
   });
-  if(pool.length>200)el("p","تەنها ٢٠٠ پرسیاری یەکەم پیشان دراوە. بەند یان کەرتێک هەڵبژێرە.",bl);
+  if(pool.length>200)el("p","تەنها ٢٠٠ پرسیاری یەکەم پیشان دراوە. بەند و کەرتێک هەڵبژێرە.",bl);
   // دەرچوون
   const kl=el("label","",box); const kc=document.createElement("input"); kc.type="checkbox"; kc.checked=mk.key; kc.onchange=()=>mk.key=kc.checked;
   kl.append(kc," "+tr("لاپەڕەی وەڵامەکان (بۆ مامۆستا) لە کۆتاییدا بێت"));
@@ -839,7 +849,7 @@ function paper(){
   mk.g.mcq.forEach(g=>{
     const it=M.filter(s=>s.g===g); if(!it.length)return; n=0;
     h+='<div class="bar2"><span>'+glabel("mcq",g)+' — وەڵامی گونجاو هەڵبژێرە.</span><span>'+kn(it.reduce((a,s)=>a+s.m,0))+' نمرە</span></div>';
-    it.forEach(s=>{n++;h+='<div class="q"><p><b>'+n+'.</b> '+txt(s.q.q)+'</p><div class="opts">'+s.q.o.map((o,i)=>'<span class="o">'+"ABCD"[i]+'. '+esc(ltr(o))+'</span>').join("")+'</div></div>'});
+    it.forEach(s=>{n++;h+='<div class="q"><p><b>'+n+'.</b> '+txt(s.q.q)+'</p>'+(s.q.t?'<table dir="rtl" style="border-collapse:collapse;margin:4px auto">'+s.q.t.map((r,ri)=>'<tr>'+r.map(v=>'<'+(ri?'td':'th')+' style="border:1px solid #000;padding:2px 10px;text-align:center">'+esc(ltr(String(v)))+'</'+(ri?'td':'th')+'>').join("")+'</tr>').join("")+'</table>':'')+(s.q.img?'<div style="text-align:center"><img src="'+esc(new URL(s.q.img,location.href).href)+'" style="max-width:70%;max-height:230px"></div>':'')+'<div class="opts">'+s.q.o.map((o,i)=>'<span class="o">'+"ABCD"[i]+'. '+esc(ltr(o))+'</span>').join("")+'</div></div>'});
   });
   mk.g.solve.forEach(g=>{
     const it=S.filter(s=>s.g===g); if(!it.length)return;
@@ -886,7 +896,7 @@ en:{
 "کڕینی کۆدی خوێندکار — WhatsApp":"Buy student code — WhatsApp","کڕینی کۆدی مامۆستا — WhatsApp":"Buy teacher code — WhatsApp","پەیوەندی بە Telegram":"Contact via Telegram",
 "🔒 ئەم بەشە تەنها بە کۆد دەکرێتەوە. بەندی ١ کەرتی ١ بەخۆڕایییە.":"🔒 This section opens only with a code. Chapter 1, part 1 is free.","چالاککردن":"Activate",
 "بینینی وەڵام و شیکار":"Show answer and solution","شیکار":"Solution","شیکار هێشتا نەنووسراوە.":"No solution written yet.","هێشتا پرسیار لێرە نییە.":"No questions here yet.","هێشتا تاقیکردنەوە لێرە نییە 🧪":"No experiments here yet 🧪",
-"هێشتا ئەسیلە دانەنراوە.":"No exam has been added yet.","خولی دووەم":"Second round","٢٠ نمرە — نیوەی هەڵبژاردن و نیوەی شیکاری":"20 marks — half MCQ, half written","٦٠ نمرە — نیوەی هەڵبژاردن و نیوەی شیکاری":"60 marks — half MCQ, half written","٢٠ نمرە — هەمووی هەڵبژاردن":"20 marks — all MCQ","📝 دروستکردنی تاقیکردنەوە":"📝 Create an exam","⬅ گەڕانەوە بۆ پرسیارەکان":"⬅ Back to questions","دروستکردنی تاقیکردنەوە":"Create an exam","زانیاری سەری تاقیکردنەوە (پەروەردە، قوتابخانە، بەروار...)":"Exam header info (directorate, school, date...)","پەروەردە":"Directorate","قوتابخانە":"School","ساڵی خوێندن":"Academic year","ناوی تاقیکردنەوە":"Exam title","بابەت و پۆل":"Subject and grade","بەرواری تاقیکردنەوە":"Exam date","پیتی وەشان (A، B...)":"Version letter (A, B...)","فۆنتی ئەسیلە ":"Exam font ","Tahoma (ئاسایی)":"Tahoma (default)","Unikurd Jino (پێویستی بە فایلی فۆنتە)":"Unikurd Jino (needs the font file)","ئەستووری نووسین ":"Text weight ","ئاسایی":"Normal","ئەستوور":"Bold","زۆر ئەستوور":"Extra bold","قەبارەی فۆنتی پرسیارەکان (ناونیشانەکان ٢ گەورەترن) ":"Question font size (headings are 2 larger) ","فۆنتەکان لە ئینتەرنێتەوە دێن، بۆیە کاتی چاپکردن ئینتەرنێتت پێویستە.":"Fonts load from the internet, so you need internet when printing.","نمرەی ستاندارد بۆ پرسیاری نوێی هەڵبژاردن (دەتوانرێت بۆ هەر پرسیارێک بگۆڕدرێت) ":"Default marks for a new MCQ (can be changed per question) ","هەڵبژاردن":"MCQ","شیکاری":"Written","نمرە":"marks","کۆ":"Total","بەتاڵ":"Empty","هەموو بەندەکان":"All chapters","هەموو کەرتەکان":"All parts","گەڕان...":"Search...","تەنها ئەو پرسیارانەی بۆ لیستی تاقیکردنەوە هەڵمگرتوون":"Only questions saved to my exam list","پرسیاری هەڵبژاردن: ئەو پرسیارە هەڵبژێرە کە پرسیارەکانی تێدا زیاد دەکرێن":"MCQ: choose the group the questions will be added to","پرسیاری شیکاری: ئەو پرسیارە هەڵبژێرە کە پرسیارەکانی تێدا زیاد دەکرێن":"Written: choose the group the questions will be added to","+ پرسیاری نوێ":"+ New group","لابردن":"Remove","✓ هەڵبژێردرا":"✓ Selected","زیادکردن":"Add","تەنها ٢٠٠ پرسیاری یەکەم پیشان دراوە. بەند یان کەرتێک هەڵبژێرە.":"Only the first 200 questions are shown. Choose a chapter or part.","لاپەڕەی وەڵامەکان (بۆ مامۆستا) لە کۆتاییدا بێت":"Answer-key page (for the teacher) at the end","🖨 چاپکردن / هەڵگرتن بە PDF":"🖨 Print / Save as PDF","👁 پێشبینین":"👁 Preview","🗑 پاککردنەوەی هەموو هەڵبژاردنەکان":"🗑 Clear all selections","سەرەتا پرسیار هەڵبژێرە.":"Choose questions first.","وێبگەڕ پەنجەرەی نوێی بلۆک کرد. ڕێگەی پێ بدە و دووبارە تاقی بکەرەوە.":"The browser blocked the new window. Allow it and try again.","[هەڵبژاردن] ":"[MCQ] ","[شیکاری] ":"[Written] ","نمرە ":"Marks ","پرسیاری نوێ":"New question","دەستکاریکردنی پرسیار":"Edit question","دەستکاری":"Edit","پیشاندانەوە":"Show","شاردنەوە":"Hide","سڕینەوە":"Delete","دڵنیایت؟ دووبارە دابگرە":"Sure? Tap again","دڵنیایت؟":"Sure?","سڕایەوە":"Deleted","کرا":"Done","پاشەکەوت کرا ✅":"Saved ✅","پرسیارەکە بنووسە":"Write the question","هەڵبژاردنەکان بە ڕیز پڕ بکەرەوە و وەڵامی ڕاست دیاری بکە":"Fill in the options in order and mark the correct answer","مۆڵەتت نییە":"You don't have permission","دووبارە بچۆ ژوورەوە":"Please log in again","خودهەڵسەنگاندن":"Self-assessment","بەند":"Chapter","کەرت":"Part","وزاری":"Ministerial","ڕێبەری":"Guide book","م.سەرکەوت":"Mr. Sarkawt's","ڕاهێنان":"Practice","وەڵامی ڕاست":"Correct answer","پاشەکەوتکردن":"Save","پاککردنەوەی خانەکان":"Clear the fields","پرسیار":"Question","شیکار":"Solution","تێبینی":"Note","تەواو بوو ✓":"Done ✓","چوویتە ژوورەوە وەک ئەدمین.":"Logged in as Admin.","کۆدەکەت چالاکە":"Your code is active","تا":"until","کۆدت نییە: تەنها بەندی ١ کەرتی ١ دەکرێتەوە.":"No code: only Chapter 1, Part 1 is open.","کۆدەکە بنووسە":"Type the code","چالاککردنی کۆد ئێستا ئامادە نییە. پەیوەندی بە مامۆستاوە بکە.":"Activation is not available right now. Please contact the teacher.","کۆدەکە هەڵەیە":"The code is wrong","ئەم کۆدە پێشتر بەکارهاتووە":"This code has already been used","سەرەتا دووبارە هەوڵ بدەرەوە":"Please try again","ئامادەکارییەکان":"Preferences","خولی یەکەم":"First round","بەرایی":"Preliminary","تەواکەری":"Supplementary","شێوەی وزە":"Energy diagram","ساڵ و خول هەڵبژێرە":"Choose a year and round","⬅ گەڕانەوە":"⬅ Back",
+"هێشتا ئەسیلە دانەنراوە.":"No exam has been added yet.","خولی دووەم":"Second round","وزاری":"Ministerial","ڕێبەری":"Guide book","م.سەرکەوت":"Mr. Sarkawt","ڕاهێنان":"Practice","٢٠ نمرە — نیوەی هەڵبژاردن و نیوەی شیکاری":"20 marks — half MCQ, half written","٦٠ نمرە — نیوەی هەڵبژاردن و نیوەی شیکاری":"60 marks — half MCQ, half written","٢٠ نمرە — هەمووی هەڵبژاردن":"20 marks — all MCQ","📝 دروستکردنی تاقیکردنەوە":"📝 Create an exam","⬅ گەڕانەوە بۆ پرسیارەکان":"⬅ Back to questions","دروستکردنی تاقیکردنەوە":"Create an exam","زانیاری سەری تاقیکردنەوە (پەروەردە، قوتابخانە، بەروار...)":"Exam header info (directorate, school, date...)","پەروەردە":"Directorate","قوتابخانە":"School","ساڵی خوێندن":"Academic year","ناوی تاقیکردنەوە":"Exam title","بابەت و پۆل":"Subject and grade","بەرواری تاقیکردنەوە":"Exam date","پیتی وەشان (A، B...)":"Version letter (A, B...)","فۆنتی ئەسیلە ":"Exam font ","Tahoma (ئاسایی)":"Tahoma (default)","Unikurd Jino (پێویستی بە فایلی فۆنتە)":"Unikurd Jino (needs the font file)","ئەستووری نووسین ":"Text weight ","ئاسایی":"Normal","ئەستوور":"Bold","زۆر ئەستوور":"Extra bold","قەبارەی فۆنتی پرسیارەکان (ناونیشانەکان ٢ گەورەترن) ":"Question font size (headings are 2 larger) ","فۆنتەکان لە ئینتەرنێتەوە دێن، بۆیە کاتی چاپکردن ئینتەرنێتت پێویستە.":"Fonts load from the internet, so you need internet when printing.","نمرەی ستاندارد بۆ پرسیاری نوێی هەڵبژاردن (دەتوانرێت بۆ هەر پرسیارێک بگۆڕدرێت) ":"Default marks for a new MCQ (can be changed per question) ","هەڵبژاردن":"MCQ","شیکاری":"Written","نمرە":"marks","کۆ":"Total","بەتاڵ":"Empty","هەموو بەندەکان":"All chapters","هەموو کەرتەکان":"All parts","گەڕان...":"Search...","تەنها ئەو پرسیارانەی بۆ لیستی تاقیکردنەوە هەڵمگرتوون":"Only questions saved to my exam list","پرسیاری هەڵبژاردن: ئەو پرسیارە هەڵبژێرە کە پرسیارەکانی تێدا زیاد دەکرێن":"MCQ: choose the group the questions will be added to","پرسیاری شیکاری: ئەو پرسیارە هەڵبژێرە کە پرسیارەکانی تێدا زیاد دەکرێن":"Written: choose the group the questions will be added to","+ پرسیاری نوێ":"+ New group","لابردن":"Remove","✓ هەڵبژێردرا":"✓ Selected","زیادکردن":"Add","تەنها ٢٠٠ پرسیاری یەکەم پیشان دراوە. بەند یان کەرتێک هەڵبژێرە.":"Only the first 200 questions are shown. Choose a chapter or part.","لاپەڕەی وەڵامەکان (بۆ مامۆستا) لە کۆتاییدا بێت":"Answer-key page (for the teacher) at the end","🖨 چاپکردن / هەڵگرتن بە PDF":"🖨 Print / Save as PDF","👁 پێشبینین":"👁 Preview","🗑 پاککردنەوەی هەموو هەڵبژاردنەکان":"🗑 Clear all selections","سەرەتا پرسیار هەڵبژێرە.":"Choose questions first.","وێبگەڕ پەنجەرەی نوێی بلۆک کرد. ڕێگەی پێ بدە و دووبارە تاقی بکەرەوە.":"The browser blocked the new window. Allow it and try again.","[هەڵبژاردن] ":"[MCQ] ","[شیکاری] ":"[Written] ","نمرە ":"Marks ","پرسیاری نوێ":"New question","دەستکاریکردنی پرسیار":"Edit question","دەستکاری":"Edit","پیشاندانەوە":"Show","شاردنەوە":"Hide","سڕینەوە":"Delete","دڵنیایت؟ دووبارە دابگرە":"Sure? Tap again","دڵنیایت؟":"Sure?","سڕایەوە":"Deleted","کرا":"Done","پاشەکەوت کرا ✅":"Saved ✅","پرسیارەکە بنووسە":"Write the question","هەڵبژاردنەکان بە ڕیز پڕ بکەرەوە و وەڵامی ڕاست دیاری بکە":"Fill in the options in order and mark the correct answer","مۆڵەتت نییە":"You don't have permission","دووبارە بچۆ ژوورەوە":"Please log in again","خودهەڵسەنگاندن":"Self-assessment","بەند":"Chapter","کەرت":"Part","وزاری":"Ministerial","ڕێبەری":"Guide book","م.سەرکەوت":"Mr. Sarkawt's","ڕاهێنان":"Practice","وەڵامی ڕاست":"Correct answer","پاشەکەوتکردن":"Save","پاککردنەوەی خانەکان":"Clear the fields","پرسیار":"Question","شیکار":"Solution","تێبینی":"Note","تەواو بوو ✓":"Done ✓","چوویتە ژوورەوە وەک ئەدمین.":"Logged in as Admin.","کۆدەکەت چالاکە":"Your code is active","تا":"until","کۆدت نییە: تەنها بەندی ١ کەرتی ١ دەکرێتەوە.":"No code: only Chapter 1, Part 1 is open.","کۆدەکە بنووسە":"Type the code","چالاککردنی کۆد ئێستا ئامادە نییە. پەیوەندی بە مامۆستاوە بکە.":"Activation is not available right now. Please contact the teacher.","کۆدەکە هەڵەیە":"The code is wrong","ئەم کۆدە پێشتر بەکارهاتووە":"This code has already been used","سەرەتا دووبارە هەوڵ بدەرەوە":"Please try again","ئامادەکارییەکان":"Preferences","خولی یەکەم":"First round","بەرایی":"Preliminary","تەواکەری":"Supplementary","شێوەی وزە":"Energy diagram","ساڵ و خول هەڵبژێرە":"Choose a year and round","⬅ گەڕانەوە":"⬅ Back",
 "تەواوم کرد":"I'm done","دووبارە تاقی بکەرەوە":"Try again","مەلزەمە هێشتا دانەنراوە.":"Handout not available yet.",
 "بەند و کەرت هەڵبژێرە، پاشان جۆری پرسیار.":"Choose a chapter and part, then the kind of question.","بەرنامەی تاقیکردنەوەی کیمیا بە بەندەکان.":"Chemistry practice app, organised by chapters.",
 "کۆدەکە چالاک بوو ✅":"Code activated ✅","چوویتە دەرەوە ✅":"Logged out ✅",
@@ -904,6 +914,8 @@ const LP=[
  [/^چوونەژوورەوە سەرکەوتوو نەبوو: (.*)$/,{en:"Login failed: $1"}],
  [/^بەندی (\d+)$/,{en:"Chapter $1"}],
  [/^کەرتی (\d+)$/,{en:"Part $1"}],
+ [/^کەرتەکانی بەندی (\d+): \(هیچ دیاری نەکەیت = هەموو\)$/,{en:"Parts of chapter $1: (none selected = all)"}],
+ [/^ساڵی (\S+) · (.+)$/,{en:"Year $1 · $2"}],
  [/^(\d+) پرسیار$/,{en:"$1 questions"}],
  [/^(\d+) تاقیکردنەوە$/,{en:"$1 experiments"}],
  [/^گەڕان لە (\d+) پرسیاردا\.\.\.$/,{en:"Search $1 questions..."}],
