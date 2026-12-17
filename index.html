@@ -491,7 +491,7 @@ async function refreshMe(){
   if(!me.role||me.role==="admin")mark(null);
   $("role").dataset.ku=ROLES[me.role]||"میوان"; $("role").textContent=tr($("role").dataset.ku);
   $("mestat").dataset.exp=exp||""; $("mestat").dataset.r=me.role||""; paintMe();
-  $("admin").hidden=!(me.role==="admin"||me.role==="teacher");
+  $("admin").hidden=me.role!=="admin";
   $("codes").hidden=me.role!=="admin";
   $("logout").hidden=!me.role; $("privLbl").hidden=me.role!=="admin";
   loadReports();
@@ -538,7 +538,7 @@ function clearForm(){
 }
 window.adminTools=(card,item)=>{
   if(!item.id)return;
-  if(!(me.role==="admin"||(me.role==="teacher"&&item.created_by===me.uid)))return;
+  if(me.role!=="admin")return;
   const row=el("div","",card,"tools"), path="/rest/v1/questions?id=eq."+item.id;
   el("button","دەستکاری",row).onclick=()=>{
     clearForm(); editing=item.id; $("ftitle").textContent=tr("دەستکاریکردنی پرسیار");
