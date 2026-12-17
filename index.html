@@ -844,9 +844,8 @@ function drawMaker(){
   });
   if(pool.length>200)el("p","تەنها ٢٠٠ پرسیاری یەکەم پیشان دراوە. بەند و کەرتێک هەڵبژێرە.",bl);
   // دەرچوون
-  const kb=el("button",(mk.key?"✅ ":"⬜ ")+"لاپەڕەی وەڵامەکان (بۆ مامۆستا) لە کۆتاییدا بێت",box,"opt");
-  if(mk.key)kb.style.cssText="background:#b6e24a;color:#1a2a00;border:2px solid #fff";
-  kb.onclick=()=>{mk.key=!mk.key;drawMaker()};
+  const kr=el("div","",box,"tools");
+  el("button","لاپەڕەی وەڵامەکان (بۆ مامۆستا) لە کۆتاییدا بێت",kr,mk.key?"on":"").onclick=()=>{mk.key=!mk.key;drawMaker()};
   el("button","🖨 چاپکردن / هەڵگرتن بە PDF",box,"opt").onclick=()=>out(true);
   el("button","👁 پێشبینین",box,"opt").onclick=()=>out(false);
   el("button","🗑 پاککردنەوەی هەموو هەڵبژاردنەکان",box,"opt").onclick=()=>{mk.sel=[];drawMaker()};
