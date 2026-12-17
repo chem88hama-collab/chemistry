@@ -103,12 +103,12 @@ header{display:grid!important;grid-template-columns:84px minmax(0,1fr);grid-temp
 header .lg{grid-column:1;grid-row:1/3;width:auto;align-self:start}
 header img.logo{width:78px!important;height:78px!important}
 header .lg small.tn{font-size:14px!important;line-height:1.35;margin-top:3px;font-weight:600}
-#hb{grid-column:2;grid-row:1;display:flex;gap:6px;justify-content:flex-end}
+#hb{grid-column:2;grid-row:1;display:flex;gap:6px;justify-content:stretch}
 header .name{grid-column:2;grid-row:2;text-align:center;justify-self:center;width:max-content;max-width:100%}
 header .name b{font-size:33px!important;line-height:1.3;white-space:nowrap!important}
 header .name small{font-size:19px!important;display:block!important;width:100%!important;white-space:nowrap}html:not([lang=ckb]) header .name{width:auto}html:not([lang=ckb]) header .name b{font-size:25px!important;white-space:normal!important}html:not([lang=ckb]) header .name small{font-size:15px!important;white-space:normal}
-#hb button{width:38px!important;height:42px!important;font-size:18px!important;padding:0!important;flex:none}#hb{flex-wrap:nowrap;min-width:0}
-#hb button#role{width:auto!important;padding:0 9px!important;font-size:14px!important}
+#hb button{width:auto!important;flex:1 1 0!important;min-width:0;height:44px!important;font-size:18px!important;padding:0!important}#hb{flex-wrap:nowrap;min-width:0}
+#hb button#role{flex:1.7 1 0!important;padding:0 6px!important;font-size:15px!important}
 html[dir=ltr] .opt{text-align:left}html[dir=ltr] .sol{text-align:left}
 
 #hb button#dark{font-size:18px}
@@ -520,7 +520,7 @@ async function change(path,method,body,done){
   }catch(e){say("هەڵە: "+e.message);return false}
 }
 function clearForm(){
-  editing=null; $("ftitle").textContent="پرسیاری نوێ";
+  editing=null; $("ftitle").textContent=tr("پرسیاری نوێ");
   ["fq","fs"].forEach(i=>$(i).value="");
   document.querySelectorAll(".fo").forEach(x=>x.value="");
   document.querySelectorAll(".fcat").forEach(x=>x.checked=false);
@@ -530,7 +530,7 @@ window.adminTools=(card,item)=>{
   if(!(me.role==="admin"||(me.role==="teacher"&&item.created_by===me.uid)))return;
   const row=el("div","",card,"tools"), path="/rest/v1/questions?id=eq."+item.id;
   el("button","دەستکاری",row).onclick=()=>{
-    clearForm(); editing=item.id; $("ftitle").textContent="دەستکاریکردنی پرسیار";
+    clearForm(); editing=item.id; $("ftitle").textContent=tr("دەستکاریکردنی پرسیار");
     $("fkind").value=item.kind; $("fch").value=item.ch; $("fp").value=item.p;
     $("fq").value=item.q; $("fs").value=item.s||""; $("fc").value=item.c||0;
     document.querySelectorAll(".fo").forEach((x,i)=>x.value=(item.o||[])[i]||"");
@@ -541,7 +541,7 @@ window.adminTools=(card,item)=>{
   const del=el("button","سڕینەوە",row);
   del.onclick=()=>{
     if(del.dataset.sure)change(path,"DELETE",null,"سڕایەوە");
-    else{del.dataset.sure=1;del.textContent="دڵنیایت؟ دووبارە دابگرە"}
+    else{del.dataset.sure=1;del.textContent=tr("دڵنیایت؟ دووبارە دابگرە")}
   };
 };
 $("role").onclick=()=>{$("langmenu").hidden=true;$("login").hidden=!$("login").hidden};
@@ -635,7 +635,7 @@ async function drawReports(){
     const row=el("div","",c,"tools");
     el("button","تەواو بوو ✓",row).onclick=async()=>{try{await api("/rest/v1/reports?id=eq."+x.id,"PATCH",{done:true});await loadReports();await drawReports()}catch(e){say("هەڵە: "+e.message)}};
     const d=el("button","سڕینەوە",row);
-    d.onclick=async()=>{if(!d.dataset.s){d.dataset.s=1;d.textContent="دڵنیایت؟";return}try{await api("/rest/v1/reports?id=eq."+x.id,"DELETE");await loadReports();await drawReports()}catch(e){say("هەڵە: "+e.message)}};
+    d.onclick=async()=>{if(!d.dataset.s){d.dataset.s=1;d.textContent=tr("دڵنیایت؟");return}try{await api("/rest/v1/reports?id=eq."+x.id,"DELETE");await loadReports();await drawReports()}catch(e){say("هەڵە: "+e.message)}};
   });
 }
 $("bell").onclick=async()=>{
@@ -693,12 +693,12 @@ const kn=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
 const glabel=(k,g)=>"پ"+kn(gnum(k,g));
 const clean=t=>String(t||"").replace(/\s*\[[^\]A-Za-z]*\]/g,"").trim();
 const esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function closeMaker(){mk.open=false;document.body.classList.remove("maker");$("maker").hidden=true;$("mk").textContent="📝 دروستکردنی تاقیکردنەوە"}
+function closeMaker(){mk.open=false;document.body.classList.remove("maker");$("maker").hidden=true;$("mk").textContent=tr("📝 دروستکردنی تاقیکردنەوە")}
 function toggleMaker(){
   mk.open=!mk.open;
   document.body.classList.toggle("maker",mk.open);
   $("maker").hidden=!mk.open;
-  $("mk").textContent=mk.open?"⬅ گەڕانەوە بۆ پرسیارەکان":"📝 دروستکردنی تاقیکردنەوە";
+  $("mk").textContent=tr(mk.open?"⬅ گەڕانەوە بۆ پرسیارەکان":"📝 دروستکردنی تاقیکردنەوە");
   if(mk.open)drawMaker();
 }
 $("mk").onclick=toggleMaker;
@@ -725,9 +725,9 @@ function drawMaker(){
   mm.type="number";mm.min="0.25";mm.step="0.25";mm.value=mk.mm;mm.onchange=()=>{mk.mm=Math.max(0.25,+mm.value||1);drawMaker()};mmL.append(mm);
   // ژمارەکان
   const a=mkSum("mcq"),b=mkSum("solve");
-  const stat=el("p","هەڵبژاردن: "+a+" / "+T.mcq+" نمرە"+(T.solve?" · شیکاری: "+b+" / "+T.solve+" نمرە":"")+" · کۆ: "+(a+b)+" / "+T.total,box);
-  const empt=[];["mcq","solve"].forEach(k=>{if(k==="solve"&&!T.solve)return;mk.g[k].forEach(g=>{if(!mk.sel.some(s=>s.k===k&&s.g===g))empt.push(glabel(k,g))})});
-  if(empt.length)stat.textContent+=" · ⚠ بەتاڵ: "+empt.join("، ");
+  const stat=el("p","",box);stat.textContent=tr("هەڵبژاردن")+": "+a+" / "+T.mcq+" "+tr("نمرە")+(T.solve?" · "+tr("شیکاری")+": "+b+" / "+T.solve+" "+tr("نمرە"):"")+" · "+tr("کۆ")+": "+(a+b)+" / "+T.total;
+  const empt=[];["mcq","solve"].forEach(k=>{if(k==="solve"&&!T.solve)return;mk.g[k].forEach(g=>{if(!mk.sel.some(s=>s.k===k&&s.g===g))empt.push(lang==="en"?"Q"+gnum(k,g):glabel(k,g))})});
+  if(empt.length)stat.textContent+=" · ⚠ "+tr("بەتاڵ")+": "+empt.join(", ");
   stat.className=(a+b===T.total&&!empt.length)?"mkok":"mkwarn"; stat.dir="auto";
   // فلتەر
   const f=el("div","",box,"tools");
@@ -737,13 +737,13 @@ function drawMaker(){
   sc.onchange=()=>{mk.ch=+sc.value;mk.p=0;drawMaker()}; f.append(sc);
   const sp=document.createElement("select"); [["0","هەموو کەرتەکان"]].concat(mk.ch?[...Array(partCounts[mk.ch-1])].map((_,i)=>[""+(i+1),"کەرتی "+(i+1)]):[]).forEach(([v,t])=>{const o=el("option",t,sp);o.value=v;if(+v===mk.p)o.selected=true});
   sp.onchange=()=>{mk.p=+sp.value;drawMaker()}; f.append(sp);
-  {const bl=el("label","",box);const bc=document.createElement("input");bc.type="checkbox";bc.checked=!!mk.basketOnly;bc.onchange=()=>{mk.basketOnly=bc.checked;drawMaker()};bl.append(bc," تەنها ئەو پرسیارانەی بۆ لیستی تاقیکردنەوە هەڵمگرتوون ("+bk().length+")")}
-  const sw=document.createElement("input"); sw.type="search"; sw.placeholder="گەڕان..."; sw.value=mk.word;
+  {const bl=el("label","",box);const bc=document.createElement("input");bc.type="checkbox";bc.checked=!!mk.basketOnly;bc.onchange=()=>{mk.basketOnly=bc.checked;drawMaker()};bl.append(bc," "+tr("تەنها ئەو پرسیارانەی بۆ لیستی تاقیکردنەوە هەڵمگرتوون")+" ("+bk().length+")")}
+  const sw=document.createElement("input"); sw.type="search"; sw.placeholder=tr("گەڕان..."); sw.value=mk.word;
   sw.onchange=()=>{mk.word=sw.value.trim();drawMaker()}; box.append(sw);
   {
     el("b",mk.kind==="mcq"?"پرسیاری هەڵبژاردن: ئەو پرسیارە هەڵبژێرە کە پرسیارەکانی تێدا زیاد دەکرێن":"پرسیاری شیکاری: ئەو پرسیارە هەڵبژێرە کە پرسیارەکانی تێدا زیاد دەکرێن",box);
     const gb=el("div","",box,"tools"), K=mk.kind;
-    mk.g[K].forEach(g=>{const n=mk.sel.filter(s=>s.k===K&&s.g===g);const bt=el("button",glabel(K,g)+" ("+kn(n.length)+" — "+kn(n.reduce((a,s)=>a+s.m,0))+" نمرە)",gb,g===mk.cur[K]?"on":"");bt.onclick=()=>{mk.cur[K]=g;drawMaker()}});
+    mk.g[K].forEach(g=>{const n=mk.sel.filter(s=>s.k===K&&s.g===g);const bt=el("button",(lang==="en"?"Q"+gnum(K,g)+" ("+n.length+" — "+n.reduce((a,s)=>a+s.m,0)+" marks)":glabel(K,g)+" ("+kn(n.length)+" — "+kn(n.reduce((a,s)=>a+s.m,0))+" نمرە)"),gb,g===mk.cur[K]?"on":"");bt.onclick=()=>{mk.cur[K]=g;drawMaker()}});
     el("button","+ پرسیاری نوێ",gb).onclick=()=>{const g=Math.max(...mk.g[K])+1;mk.g[K].push(g);mk.cur[K]=g;drawMaker()};
   }
   el("button","🎲 پڕکردنەوەی ماوە بە هەڕەمەکی ("+(mk.kind==="mcq"?"هەڵبژاردن":"شیکاری")+")",box,"opt").onclick=()=>{
@@ -761,7 +761,7 @@ function drawMaker(){
   const order=mk.sel.map((s,i)=>i).sort((x,y)=>(mk.sel[x].k==="solve")-(mk.sel[y].k==="solve"));
   order.forEach(i=>{
     const s=mk.sel[i]; const r=el("section","",sl,"mkrow");
-    const t=el("p",(s.k==="mcq"?"[هەڵبژاردن] ":"[شیکاری] ")+ltr(s.q.q),r,"mkq"); t.dir="auto";
+    const t=el("p",tr(s.k==="mcq"?"[هەڵبژاردن] ":"[شیکاری] ")+(lang==="en"&&s.q.en?s.q.en.q:ltr(s.q.q)),r,"mkq"); t.dir="auto";
     const gs=document.createElement("select");mk.g[s.k].forEach(g=>{const o=el("option",glabel(s.k,g),gs);o.value=g;if(g===s.g)o.selected=true});gs.onchange=()=>{s.g=+gs.value;drawMaker()};r.append(gs);
     const l=el("label","نمرە ",r);const n=document.createElement("input");n.type="number";n.min="0.25";n.step="0.25";n.value=s.m;n.onchange=()=>{s.m=Math.max(0.25,+n.value||1);drawMaker()};l.append(n);
     el("button","لابردن",r).onclick=()=>{mk.sel.splice(i,1);drawMaker()};
@@ -771,7 +771,7 @@ function drawMaker(){
   const bl=el("div","",box);
   pool.slice(0,200).forEach(x=>{
     const r=el("section","",bl,"mkrow"); const on=mk.sel.some(s=>s.q===x);
-    const t=el("p","بەند "+x.ch+"، کەرت "+x.p+" — "+ltr(x.q),r,"mkq"); t.dir="auto";
+    const t=el("p",tr("بەند "+x.ch+"، کەرت "+x.p)+" — "+(lang==="en"&&x.en?x.en.q:ltr(x.q)),r,"mkq"); t.dir="auto";
     el("button",on?"✓ هەڵبژێردرا":"زیادکردن",r,on?"on":"").onclick=()=>{
       if(on)mk.sel=mk.sel.filter(s=>s.q!==x); else mk.sel.push({k:mk.kind,q:x,m:mk.kind==="mcq"?mk.mm:Math.min(5,Math.max(1,T.solve-mkSum("solve"))),g:mk.cur[mk.kind]});
       const y=scrollY; drawMaker(); scrollTo(0,y);
@@ -780,7 +780,7 @@ function drawMaker(){
   if(pool.length>200)el("p","تەنها ٢٠٠ پرسیاری یەکەم پیشان دراوە. بەند یان کەرتێک هەڵبژێرە.",bl);
   // دەرچوون
   const kl=el("label","",box); const kc=document.createElement("input"); kc.type="checkbox"; kc.checked=mk.key; kc.onchange=()=>mk.key=kc.checked;
-  kl.append(kc," لاپەڕەی وەڵامەکان (بۆ مامۆستا) لە کۆتاییدا بێت");
+  kl.append(kc," "+tr("لاپەڕەی وەڵامەکان (بۆ مامۆستا) لە کۆتاییدا بێت"));
   el("button","🖨 چاپکردن / هەڵگرتن بە PDF",box,"opt").onclick=()=>out(true);
   el("button","👁 پێشبینین",box,"opt").onclick=()=>out(false);
   el("button","🗑 پاککردنەوەی هەموو هەڵبژاردنەکان",box,"opt").onclick=()=>{mk.sel=[];drawMaker()};
@@ -842,7 +842,7 @@ en:{
 "کڕینی کۆدی خوێندکار — WhatsApp":"Buy student code — WhatsApp","کڕینی کۆدی مامۆستا — WhatsApp":"Buy teacher code — WhatsApp","پەیوەندی بە Telegram":"Contact via Telegram",
 "🔒 ئەم بەشە تەنها بە کۆد دەکرێتەوە. بەندی ١ کەرتی ١ بەخۆڕایییە.":"🔒 This section opens only with a code. Chapter 1, part 1 is free.","چالاککردن":"Activate",
 "بینینی وەڵام و شیکار":"Show answer and solution","هێشتا پرسیار لێرە نییە.":"No questions here yet.","هێشتا تاقیکردنەوە لێرە نییە 🧪":"No experiments here yet 🧪",
-"هێشتا ئەسیلە دانەنراوە.":"No exam has been added yet.","خولی دووەم":"Second round","چوویتە ژوورەوە وەک ئەدمین.":"Logged in as Admin.","کۆدەکەت چالاکە":"Your code is active","تا":"until","کۆدت نییە: تەنها بەندی ١ کەرتی ١ دەکرێتەوە.":"No code: only Chapter 1, Part 1 is open.","کۆدەکە بنووسە":"Type the code","چالاککردنی کۆد ئێستا ئامادە نییە. پەیوەندی بە مامۆستاوە بکە.":"Activation is not available right now. Please contact the teacher.","کۆدەکە هەڵەیە":"The code is wrong","ئەم کۆدە پێشتر بەکارهاتووە":"This code has already been used","سەرەتا دووبارە هەوڵ بدەرەوە":"Please try again","ئامادەکارییەکان":"Preferences","خولی یەکەم":"First round","بەرایی":"Preliminary","تەواکەری":"Supplementary","شێوەی وزە":"Energy diagram","ساڵ و خول هەڵبژێرە":"Choose a year and round","⬅ گەڕانەوە":"⬅ Back",
+"هێشتا ئەسیلە دانەنراوە.":"No exam has been added yet.","خولی دووەم":"Second round","٢٠ نمرە — نیوەی هەڵبژاردن و نیوەی شیکاری":"20 marks — half MCQ, half written","٦٠ نمرە — نیوەی هەڵبژاردن و نیوەی شیکاری":"60 marks — half MCQ, half written","٢٠ نمرە — هەمووی هەڵبژاردن":"20 marks — all MCQ","📝 دروستکردنی تاقیکردنەوە":"📝 Create an exam","⬅ گەڕانەوە بۆ پرسیارەکان":"⬅ Back to questions","دروستکردنی تاقیکردنەوە":"Create an exam","زانیاری سەری تاقیکردنەوە (پەروەردە، قوتابخانە، بەروار...)":"Exam header info (directorate, school, date...)","پەروەردە":"Directorate","قوتابخانە":"School","ساڵی خوێندن":"Academic year","ناوی تاقیکردنەوە":"Exam title","بابەت و پۆل":"Subject and grade","بەرواری تاقیکردنەوە":"Exam date","پیتی وەشان (A، B...)":"Version letter (A, B...)","فۆنتی ئەسیلە ":"Exam font ","Tahoma (ئاسایی)":"Tahoma (default)","Unikurd Jino (پێویستی بە فایلی فۆنتە)":"Unikurd Jino (needs the font file)","ئەستووری نووسین ":"Text weight ","ئاسایی":"Normal","ئەستوور":"Bold","زۆر ئەستوور":"Extra bold","قەبارەی فۆنتی پرسیارەکان (ناونیشانەکان ٢ گەورەترن) ":"Question font size (headings are 2 larger) ","فۆنتەکان لە ئینتەرنێتەوە دێن، بۆیە کاتی چاپکردن ئینتەرنێتت پێویستە.":"Fonts load from the internet, so you need internet when printing.","نمرەی ستاندارد بۆ پرسیاری نوێی هەڵبژاردن (دەتوانرێت بۆ هەر پرسیارێک بگۆڕدرێت) ":"Default marks for a new MCQ (can be changed per question) ","هەڵبژاردن":"MCQ","شیکاری":"Written","نمرە":"marks","کۆ":"Total","بەتاڵ":"Empty","هەموو بەندەکان":"All chapters","هەموو کەرتەکان":"All parts","گەڕان...":"Search...","تەنها ئەو پرسیارانەی بۆ لیستی تاقیکردنەوە هەڵمگرتوون":"Only questions saved to my exam list","پرسیاری هەڵبژاردن: ئەو پرسیارە هەڵبژێرە کە پرسیارەکانی تێدا زیاد دەکرێن":"MCQ: choose the group the questions will be added to","پرسیاری شیکاری: ئەو پرسیارە هەڵبژێرە کە پرسیارەکانی تێدا زیاد دەکرێن":"Written: choose the group the questions will be added to","+ پرسیاری نوێ":"+ New group","لابردن":"Remove","✓ هەڵبژێردرا":"✓ Selected","زیادکردن":"Add","تەنها ٢٠٠ پرسیاری یەکەم پیشان دراوە. بەند یان کەرتێک هەڵبژێرە.":"Only the first 200 questions are shown. Choose a chapter or part.","لاپەڕەی وەڵامەکان (بۆ مامۆستا) لە کۆتاییدا بێت":"Answer-key page (for the teacher) at the end","🖨 چاپکردن / هەڵگرتن بە PDF":"🖨 Print / Save as PDF","👁 پێشبینین":"👁 Preview","🗑 پاککردنەوەی هەموو هەڵبژاردنەکان":"🗑 Clear all selections","سەرەتا پرسیار هەڵبژێرە.":"Choose questions first.","وێبگەڕ پەنجەرەی نوێی بلۆک کرد. ڕێگەی پێ بدە و دووبارە تاقی بکەرەوە.":"The browser blocked the new window. Allow it and try again.","[هەڵبژاردن] ":"[MCQ] ","[شیکاری] ":"[Written] ","نمرە ":"Marks ","پرسیاری نوێ":"New question","دەستکاریکردنی پرسیار":"Edit question","دەستکاری":"Edit","پیشاندانەوە":"Show","شاردنەوە":"Hide","سڕینەوە":"Delete","دڵنیایت؟ دووبارە دابگرە":"Sure? Tap again","دڵنیایت؟":"Sure?","سڕایەوە":"Deleted","کرا":"Done","پاشەکەوت کرا ✅":"Saved ✅","پرسیارەکە بنووسە":"Write the question","هەڵبژاردنەکان بە ڕیز پڕ بکەرەوە و وەڵامی ڕاست دیاری بکە":"Fill in the options in order and mark the correct answer","مۆڵەتت نییە":"You don't have permission","دووبارە بچۆ ژوورەوە":"Please log in again","خودهەڵسەنگاندن":"Self-assessment","بەند":"Chapter","کەرت":"Part","وزاری":"Ministerial","ڕێبەری":"Guide book","م.سەرکەوت":"Mr. Sarkawt's","ڕاهێنان":"Practice","وەڵامی ڕاست":"Correct answer","پاشەکەوتکردن":"Save","پاککردنەوەی خانەکان":"Clear the fields","پرسیار":"Question","شیکار":"Solution","تێبینی":"Note","تەواو بوو ✓":"Done ✓","چوویتە ژوورەوە وەک ئەدمین.":"Logged in as Admin.","کۆدەکەت چالاکە":"Your code is active","تا":"until","کۆدت نییە: تەنها بەندی ١ کەرتی ١ دەکرێتەوە.":"No code: only Chapter 1, Part 1 is open.","کۆدەکە بنووسە":"Type the code","چالاککردنی کۆد ئێستا ئامادە نییە. پەیوەندی بە مامۆستاوە بکە.":"Activation is not available right now. Please contact the teacher.","کۆدەکە هەڵەیە":"The code is wrong","ئەم کۆدە پێشتر بەکارهاتووە":"This code has already been used","سەرەتا دووبارە هەوڵ بدەرەوە":"Please try again","ئامادەکارییەکان":"Preferences","خولی یەکەم":"First round","بەرایی":"Preliminary","تەواکەری":"Supplementary","شێوەی وزە":"Energy diagram","ساڵ و خول هەڵبژێرە":"Choose a year and round","⬅ گەڕانەوە":"⬅ Back",
 "تەواوم کرد":"I'm done","دووبارە تاقی بکەرەوە":"Try again","مەلزەمە هێشتا دانەنراوە.":"Handout not available yet.",
 "بەند و کەرت هەڵبژێرە، پاشان جۆری پرسیار.":"Choose a chapter and part, then the kind of question.","بەرنامەی تاقیکردنەوەی کیمیا بە بەندەکان.":"Chemistry practice app, organised by chapters.",
 "کۆدەکە چالاک بوو ✅":"Code activated ✅","چوویتە دەرەوە ✅":"Logged out ✅",
@@ -850,6 +850,11 @@ en:{
 },
 };
 const LP=[
+ [/^هەڵبژێردراوەکان \((\d+)\)$/,{en:"Selected ($1)"}],
+ [/^بانکی پرسیارەکان \((\d+)\)$/,{en:"Question bank ($1)"}],
+ [/^🎲 پڕکردنەوەی ماوە بە هەڕەمەکی \(هەڵبژاردن\)$/,{en:"🎲 Fill the rest randomly (MCQ)"}],
+ [/^🎲 پڕکردنەوەی ماوە بە هەڕەمەکی \(شیکاری\)$/,{en:"🎲 Fill the rest randomly (Written)"}],
+ [/^بەند (\d+)، کەرت (\d+)$/,{en:"Chapter $1, Part $2"}],
  [/^هەڵە: (.*)$/,{en:"Error: $1"}],
  [/^پەیوەندی بە داتابەیسەوە نەکرا: (.*)$/,{en:"Could not connect to the database: $1"}],
  [/^چوونەژوورەوە سەرکەوتوو نەبوو: (.*)$/,{en:"Login failed: $1"}],
@@ -873,10 +878,15 @@ function applyLang(){
   document.documentElement.lang=lang==="ku"?"ckb":lang;
   document.documentElement.dir=lang==="en"?"ltr":"rtl";
   document.querySelectorAll(LSEL).forEach(e=>{
-    if(e.closest("#buy")||e.id==="mestat"||e.id==="dark"||e.id==="lang"||e.children.length||e.matches("textarea,input,select"))return;
+    if(e.closest("#buy")||e.id==="mestat"||e.closest("#admin")||e.id==="dark"||e.id==="lang"||e.children.length||e.matches("textarea,input,select"))return;
     if(e.dataset.ku==null){const t=e.textContent; if(!t.trim())return; e.dataset.ku=t}
     e.textContent=tr(e.dataset.ku);
   });
+  {const w=document.createTreeWalker($("admin"),NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const t=n.nodeValue.trim();if(!t)continue;if(n.__ku==null)n.__ku=n.nodeValue;const k=n.__ku.trim();n.nodeValue=n.__ku.replace(k,tr(k))}}
+  $("admin").querySelectorAll("option,b,button").forEach(()=>{});
+  document.querySelectorAll("#fq,#fs").forEach(e=>{if(e.dataset.kp==null)e.dataset.kp=e.placeholder;e.placeholder=tr(e.dataset.kp)});
+  $("mk").textContent=tr(mk&&mk.open?"⬅ گەڕانەوە بۆ پرسیارەکان":"📝 دروستکردنی تاقیکردنەوە");
+  if(typeof drawMaker==="function"&&mk&&mk.open)drawMaker();
   document.querySelectorAll("#code,#email,#pass").forEach(e=>{if(e.dataset.kp==null)e.dataset.kp=e.placeholder; e.placeholder=tr(e.dataset.kp)});
   $("buy").innerHTML=""; buyBlock($("buy")); paintMe();
   $("info").textContent="";
