@@ -123,7 +123,7 @@ html.dk .grid small{color:var(--ink)}
 html:not(.dk) .name b{color:#f4f6d2}html:not(.dk) .name small,html:not(.dk) .lg small.tn{color:#eef1c6}
 html{background:#566220}html.dk{background:#12130a}
 body{font-weight:600}button,input,select,textarea{font-weight:600}small,.grid small,button small{font-weight:500}
-.ct{width:100%;border-collapse:collapse;margin:6px 0 14px;font-size:14px}.ct th,.ct td{border:1px solid rgba(255,255,255,.22);padding:6px 5px;text-align:center;vertical-align:middle}.ct th{background:rgba(255,255,255,.12)}.ct button{display:block;width:100%;margin:3px 0;padding:6px 4px;font-size:13px}</style>
+.ct{width:100%;border-collapse:collapse;margin:6px 0 14px;font-size:14px}.ct th,.ct td{border:1px solid rgba(255,255,255,.22);padding:6px 5px;text-align:center;vertical-align:middle}.ct th{background:rgba(255,255,255,.12)}.ct button{display:block;width:100%;margin:3px 0;padding:6px 4px;font-size:13px}#msg{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:99;background:#1f220e;color:#f4f6d2;padding:12px 20px;border-radius:14px;box-shadow:0 4px 18px #0008;display:none;max-width:88vw;text-align:center}#msg.on{display:block}#msg:empty{display:none!important}.cact{display:flex;gap:4px;margin-top:6px}.cact button{flex:1;margin:0!important;width:auto!important;display:block}.cact button{padding:6px 2px!important;font-size:12px!important;min-width:0}.ct td:nth-child(2){min-width:150px}</style>
 </head>
 <body class="lock">
 <main>
@@ -422,7 +422,7 @@ const URL_="https://ayaievmtfiobjwrhxbtl.supabase.co";
 const KEY="sb_publishable_jslO9JJUjRnTQdeQbj7cDg_uSOu4TIt";
 const builtIn=data.mcq.slice();
 let admin=null, sess=null, pend=null, editing=null;
-const say=t=>$("msg").textContent=tr(t);
+let sayT;const say=t=>{const m=$("msg");m.textContent=tr(t);m.classList.add("on");clearTimeout(sayT);sayT=setTimeout(()=>m.classList.remove("on"),2800)};
 // ڕێگری لە کۆپی و کلیکی ڕاست و چاپکردن (جگە لە ئەدمین)؛ ئەمە ناتوانێت سکرینشۆت ڕابگرێت
 const guard=e=>{if(me.role!=="admin"&&!/INPUT|TEXTAREA/.test(e.target.tagName))e.preventDefault()};
 ["contextmenu","copy","cut","dragstart"].forEach(ev=>document.addEventListener(ev,guard));
@@ -499,7 +499,6 @@ async function redeem(c){
     $("code").value=""; $("login").hidden=true;
     await refreshMe(); await load(); say("کۆدەکە چالاک بوو ✅");
   }catch(e){const M={"bad code":"کۆدەکە هەڵەیە","used":"ئەم کۆدە پێشتر بەکارهاتووە","retry":"سەرەتا دووبارە هەوڵ بدەرەوە"};say("هەڵە: "+(M[e.message]||e.message))}
-  $("msg").scrollIntoView();
 }
 
 async function load(){
@@ -609,9 +608,9 @@ async function listCodes(){
       const wrap=el("div","",box2); wrap.style.overflowX="auto";
       const t=el("table","",wrap); t.className="ct";
       const h=el("tr","",el("thead","",t));
-      ["#","ناو","کۆد","کردار"].forEach(x=>el("th",x,h));
+      ["#","ناو","کۆد"].forEach(x=>el("th",x,h));
       const tb=el("tbody","",t);
-      if(!rs.length){const r=el("tr","",tb);const d=el("td","هیچ کۆدێک نییە",r);d.colSpan=4}
+      if(!rs.length){const r=el("tr","",tb);const d=el("td","هیچ کۆدێک نییە",r);d.colSpan=3}
       rs.forEach((c,i)=>{
         const r=el("tr","",tb); if(c.disabled)r.style.opacity=".55";
         el("td",String(i+1),r);
@@ -619,7 +618,7 @@ async function listCodes(){
         const cd=el("td","",r); cd.dir="ltr"; cd.style.whiteSpace="nowrap";
         cd.textContent=dash(c.code);
         const sm=el("small"," "+(used[c.code]||0)+"/"+c.max_devices+(c.days?" · "+c.days+"d":""),cd); sm.style.display="block";
-        const ac=el("td","",r);
+        const ac=el("div","",n); ac.className="cact";
         const tg=el("button",c.disabled?"چالاککردنەوە":"ڕاگرتن",ac);
         tg.onclick=async()=>{
           try{await api("/rest/v1/codes?code=eq."+c.code,"PATCH",{disabled:!c.disabled});await listCodes()}catch(e){say("هەڵە: "+e.message)}
