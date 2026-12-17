@@ -109,6 +109,7 @@ header .name b{font-size:33px!important;line-height:1.3;white-space:nowrap!impor
 header .name small{font-size:19px!important;display:block!important;width:100%!important;white-space:nowrap}html:not([lang=ckb]) header .name{width:auto}html:not([lang=ckb]) header .name b{font-size:25px!important;white-space:normal!important}html:not([lang=ckb]) header .name small{font-size:15px!important;white-space:normal}
 #hb button{width:44px!important;height:44px!important;font-size:18px!important;padding:0!important}
 #hb button#role{width:auto!important;padding:0 14px!important;font-size:15px!important}
+html[dir=ltr] .opt{text-align:left}html[dir=ltr] .sol{text-align:left}
 </style>
 </head>
 <body class="lock">
@@ -121,7 +122,7 @@ header .name small{font-size:19px!important;display:block!important;width:100%!i
 <button id="bell" aria-label="ئاگادارکردنەوە">🔔</button>
 <button id="dots" aria-label="هەڵبژاردەکان">⋮</button></div>
 </header>
-<section id="langmenu" hidden><button class="opt" data-lang="ku">کوردی</button><button class="opt" data-lang="en">English</button><button class="opt" data-lang="ar">العربية</button></section>
+<section id="langmenu" hidden><button class="opt" data-lang="ku">کوردی</button><button class="opt" data-lang="en">English</button></section>
 <section id="notes" hidden>هێشتا هیچ ئاگادارکردنەوەیەک نییە.</section>
 <section id="menu" hidden>
 <button class="opt" data-help>ڕێنمایی</button>
@@ -262,6 +263,7 @@ function drawCats(list){
 
 let EXAMS=[];
 let examNo=null, picks={}, done=false;
+const V=(x,en)=>lang==="en"&&en?Object.assign({},x,en):x;
 const ltr=t=>t.includes("\u2066")?t:t.replace(/[A-Za-z0-9Δ\[\-−+][A-Za-z0-9Δ₀-₉⁰-⁹⁺⁻°×·²³ \[\]()+\-−=.\/→<>]*[A-Za-z0-9₀-₉⁰-⁹⁺⁻\])]/g,"\u2066$&\u2069");
 function optBtn(parent,i,text){
   const b=el("button","",parent,"opt");
@@ -294,20 +296,21 @@ function drawExam(){
   const e=EXAMS[examNo];
   if(!e){
     el("h3","ساڵ و خول هەڵبژێرە",box);
-    EXAMS.forEach((x,i)=>el("button",x.year+" — "+x.round,box,"opt").onclick=()=>{examNo=i;picks={};done=false;render()});
+    EXAMS.forEach((x,i)=>el("button",x.year+" — "+tr(x.round),box,"opt").onclick=()=>{examNo=i;picks={};done=false;render()});
     return;
   }
   el("button","⬅ گەڕانەوە",box).onclick=()=>{examNo=null;render()};
-  el("h3",e.year+" — "+e.round,box);
+  el("h3",e.year+" — "+tr(e.round),box);
   const score=()=>e.q.filter((x,i)=>picks[i]===x.c).length;
   if(done)el("h2","نمرەکەت: "+score()*2+" لە "+e.q.length*2,box);
-  e.q.forEach((x,n)=>{
+  e.q.forEach((x0,n)=>{
+    const x=V(x0,e.en&&e.en[n]);
     const card=el("section","",box);
-    el("p",(n+1)+". "+ltr(x.q),card).style.whiteSpace="pre-line";
+    el("p",(n+1)+". "+(lang==="en"?x.q:ltr(x.q)),card).style.whiteSpace="pre-line";
     if(x.t){const tb=el("table","",card);tb.dir="rtl";x.t.forEach((r,ri)=>{const tr=el("tr","",tb);r.forEach(v=>el(ri?"td":"th",v,tr).dir="auto")})}
     if(x.img){const im=el("img","",card);im.src=x.img;im.alt="شێوەی وزە";im.style.maxWidth="100%"}
     x.o.forEach((o,i)=>{
-      const b=optBtn(card,i,ltr(o));
+      const b=optBtn(card,i,lang==="en"?o:ltr(o));
       if(done){b.disabled=true;if(i===x.c)b.classList.add("ok");else if(picks[n]===i)b.classList.add("no")}
       else{if(picks[n]===i)b.classList.add("on");b.onclick=()=>{picks[n]=i;card.querySelectorAll("button").forEach(y=>y.classList.toggle("on",y===b))}}
     });
@@ -355,7 +358,8 @@ function render(){
   if(!list.length)el("p","هێشتا پرسیار لێرە نییە.",box);
   let done=0, score=0;
   const result=document.createElement("h2");
-  list.forEach((item,n)=>{
+  list.forEach((item0,n)=>{
+    const item=V(item0,item0.en);
     const card=el("section","",box);
     el("p",(n+1)+". "+item.q,card);
     const sol=document.createElement("div");
@@ -382,9 +386,9 @@ function render(){
     show.hidden=tab==="mcq";
     if(tab!=="quiz")card.append(show);
     card.append(sol);
-    if(window.adminTools)adminTools(card,item);
-    if(window.basketBtn)basketBtn(card,item);
-    if(window.reportBtn)reportBtn(card,item);
+    if(window.adminTools)adminTools(card,item0);
+    if(window.basketBtn)basketBtn(card,item0);
+    if(window.reportBtn)reportBtn(card,item0);
   });
   box.append(result);
   document.getElementById("search").placeholder=tr("گەڕان لە "+Object.values(data).flat().filter(x=>!catsOf(x).includes("private")).length+" پرسیاردا...");
@@ -809,7 +813,7 @@ function out(doPrint){
 </script>
 <script>
 // زمان: کوردی / English / العربية (تەنها ڕووکاری سەرەکی؛ ناوەڕۆکی پرسیارەکان وەک خۆی دەمێنێت)
-let lang="ku"; try{lang=localStorage.getItem("gk-lang")||"ku"}catch(e){}
+let lang="ku"; try{lang=localStorage.getItem("gk-lang")||"ku"}catch(e){} if(lang!=="en")lang="ku";
 const LT={
 en:{
 "گەنجینەی کیمیا":"Chemistry Treasury","پۆلی دووانزەیەمی زانستی":"Grade 12 – Scientific","مامۆستا سەرکەوت انور":"Teacher Sarkawt Anwar",
@@ -825,41 +829,22 @@ en:{
 "کڕینی کۆدی خوێندکار — WhatsApp":"Buy student code — WhatsApp","کڕینی کۆدی مامۆستا — WhatsApp":"Buy teacher code — WhatsApp","پەیوەندی بە Telegram":"Contact via Telegram",
 "🔒 ئەم بەشە تەنها بە کۆد دەکرێتەوە. بەندی ١ کەرتی ١ بەخۆڕایییە.":"🔒 This section opens only with a code. Chapter 1, part 1 is free.","چالاککردن":"Activate",
 "بینینی وەڵام و شیکار":"Show answer and solution","هێشتا پرسیار لێرە نییە.":"No questions here yet.","هێشتا تاقیکردنەوە لێرە نییە 🧪":"No experiments here yet 🧪",
-"هێشتا ئەسیلە دانەنراوە.":"No exam has been added yet.","ساڵ و خول هەڵبژێرە":"Choose a year and round","⬅ گەڕانەوە":"⬅ Back",
+"هێشتا ئەسیلە دانەنراوە.":"No exam has been added yet.","خولی دووەم":"Second round","خولی یەکەم":"First round","بەرایی":"Preliminary","تەواکەری":"Supplementary","شێوەی وزە":"Energy diagram","ساڵ و خول هەڵبژێرە":"Choose a year and round","⬅ گەڕانەوە":"⬅ Back",
 "تەواوم کرد":"I'm done","دووبارە تاقی بکەرەوە":"Try again","مەلزەمە هێشتا دانەنراوە.":"Handout not available yet.",
 "بەند و کەرت هەڵبژێرە، پاشان جۆری پرسیار.":"Choose a chapter and part, then the kind of question.","بەرنامەی تاقیکردنەوەی کیمیا بە بەندەکان.":"Chemistry practice app, organised by chapters.",
 "کۆدەکە چالاک بوو ✅":"Code activated ✅","چوویتە دەرەوە ✅":"Logged out ✅",
 "⚠ تێبینی / هەڵە":"⚠ Report an issue","تێبینییەکەت بنووسە...":"Write your note...","ناردن":"Send","ناردرا، سوپاس ✅":"Sent, thank you ✅","تێبینییەکە زۆر کورتە":"The note is too short"
 },
-ar:{
-"گەنجینەی کیمیا":"كنز الكيمياء","پۆلی دووانزەیەمی زانستی":"الصف الثاني عشر العلمي","مامۆستا سەرکەوت انور":"الأستاذ سركوت أنور",
-"میوان":"زائر","خوێندکار":"طالب","مامۆستا":"مدرّس","ئەدمین":"مدير",
-"پرسیاری\nهەڵبژاردن":"أسئلة\nاختيار من متعدد","پرسیاری\nشیکاری":"أسئلة\nمسائل","مەلزەمەی\nکیمیا":"ملزمة\nالكيمياء","تاقیگەی\nکیمیا":"مختبر\nالكيمياء",
-"پرسیارەکان":"الأسئلة","ئەسیلەی وزاری":"الأسئلة الوزارية","خودهەڵسەنگاندن":"التقييم الذاتي",
-"پرسیاری وزاری":"وزاري","پرسیاری ڕێبەری":"دليل","پرسیاری م.سەرکەوت":"أسئلة أ. سركوت","پرسیاری ڕاهێنان":"تدريب","پرسیارە تایبەتەکان":"أسئلة خاصة",
-"هەڕەمەکی 🎲":"عشوائي 🎲","ڕێنمایی":"مساعدة","دەربارەی بەرنامە":"حول التطبيق",
-"هێشتا هیچ ئاگادارکردنەوەیەک نییە.":"لا توجد إشعارات بعد.",
-"کۆدی چالاککردن":"رمز التفعيل","چالاککردنی کۆد":"تفعيل الرمز","چوونەژوورەوەی ئەدمین":"دخول المدير","چوونەدەرەوە":"تسجيل الخروج","چوونەژوورەوە":"دخول",
-"کۆدەکە لێرە بنووسە":"اكتب الرمز هنا","ئیمەیڵ":"البريد الإلكتروني","وشەی نهێنی":"كلمة المرور",
-"💳 کڕینی کۆد: خوێندکار 5,000 دینار بۆ ساڵێک (هەموو بەشەکان) · مامۆستا 25,000 دینار بۆ ساڵێک.":"💳 شراء رمز: الطالب 5,000 دينار للسنة (جميع الأقسام) · المدرّس 25,000 دينار للسنة.",
-"کڕینی کۆدی خوێندکار — WhatsApp":"شراء رمز الطالب — WhatsApp","کڕینی کۆدی مامۆستا — WhatsApp":"شراء رمز المدرّس — WhatsApp","پەیوەندی بە Telegram":"تواصل عبر Telegram",
-"🔒 ئەم بەشە تەنها بە کۆد دەکرێتەوە. بەندی ١ کەرتی ١ بەخۆڕایییە.":"🔒 هذا القسم يُفتح بالرمز فقط. الفصل 1 الجزء 1 مجاني.","چالاککردن":"تفعيل",
-"بینینی وەڵام و شیکار":"إظهار الجواب والحل","هێشتا پرسیار لێرە نییە.":"لا توجد أسئلة هنا بعد.","هێشتا تاقیکردنەوە لێرە نییە 🧪":"لا توجد تجارب هنا بعد 🧪",
-"هێشتا ئەسیلە دانەنراوە.":"لم تُضف أسئلة وزارية بعد.","ساڵ و خول هەڵبژێرە":"اختر السنة والدور","⬅ گەڕانەوە":"⬅ رجوع",
-"تەواوم کرد":"انتهيت","دووبارە تاقی بکەرەوە":"أعد المحاولة","مەلزەمە هێشتا دانەنراوە.":"الملزمة غير متوفرة بعد.",
-"بەند و کەرت هەڵبژێرە، پاشان جۆری پرسیار.":"اختر الفصل والجزء ثم نوع السؤال.","بەرنامەی تاقیکردنەوەی کیمیا بە بەندەکان.":"تطبيق تدريب على الكيمياء حسب الفصول.",
-"کۆدەکە چالاک بوو ✅":"تم تفعيل الرمز ✅","چوویتە دەرەوە ✅":"تم تسجيل الخروج ✅",
-"⚠ تێبینی / هەڵە":"⚠ إبلاغ عن خطأ","تێبینییەکەت بنووسە...":"اكتب ملاحظتك...","ناردن":"إرسال","ناردرا، سوپاس ✅":"تم الإرسال، شكرًا ✅","تێبینییەکە زۆر کورتە":"الملاحظة قصيرة جدًا"
-}};
+};
 const LP=[
- [/^بەندی (\d+)$/,{en:"Chapter $1",ar:"الفصل $1"}],
- [/^کەرتی (\d+)$/,{en:"Part $1",ar:"الجزء $1"}],
- [/^(\d+) پرسیار$/,{en:"$1 questions",ar:"$1 سؤال"}],
- [/^(\d+) تاقیکردنەوە$/,{en:"$1 experiments",ar:"$1 تجربة"}],
- [/^گەڕان لە (\d+) پرسیاردا\.\.\.$/,{en:"Search $1 questions...",ar:"ابحث في $1 سؤال..."}],
- [/^نمرەکەت: (\d+) لە (\d+)$/,{en:"Your score: $1 of $2",ar:"درجتك: $1 من $2"}],
- [/^کردنەوەی مەلزەمە — بەندی (\d+)، کەرتی (\d+) 📖$/,{en:"Open handout — Chapter $1, Part $2 📖",ar:"فتح الملزمة — الفصل $1، الجزء $2 📖"}],
- [/^ژمارە: (\S+) — .*$/,{en:"Number: $1 — pay by Rafidain card or AsiaPay to the same number. After payment your code will be sent to you.",ar:"الرقم: $1 — الدفع ببطاقة الرافدين أو AsiaPay إلى نفس الرقم. بعد الدفع يُرسل لك الرمز."}]
+ [/^بەندی (\d+)$/,{en:"Chapter $1"}],
+ [/^کەرتی (\d+)$/,{en:"Part $1"}],
+ [/^(\d+) پرسیار$/,{en:"$1 questions"}],
+ [/^(\d+) تاقیکردنەوە$/,{en:"$1 experiments"}],
+ [/^گەڕان لە (\d+) پرسیاردا\.\.\.$/,{en:"Search $1 questions..."}],
+ [/^نمرەکەت: (\d+) لە (\d+)$/,{en:"Your score: $1 of $2"}],
+ [/^کردنەوەی مەلزەمە — بەندی (\d+)، کەرتی (\d+) 📖$/,{en:"Open handout — Chapter $1, Part $2 📖"}],
+ [/^ژمارە: (\S+) — .*$/,{en:"Number: $1 — pay by Rafidain card or AsiaPay to the same number. After payment your code will be sent to you."}]
 ];
 tr=s=>{
   s=String(s); if(lang==="ku")return s;
