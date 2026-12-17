@@ -395,7 +395,7 @@ function render(){
       return b;
     });
     // لە هەڵبژاردندا دوگمەی شیکار دوای وەڵامدانەوە دەردەکەوێت
-    show.hidden=false;
+    show.hidden=tab==="mcq";
     if(tab!=="quiz")card.append(show);
     card.append(sol);
     if(window.adminTools)adminTools(card,item0);
