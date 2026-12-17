@@ -164,8 +164,6 @@ body{font-weight:600}button,input,select,textarea{font-weight:600}small,.grid sm
 <textarea id="cnames" rows="4" placeholder="ناوی خوێندکارەکان: هەر ناوێک لە دێڕێک (بۆ هەر ناوێک کۆدێکی جیا دروست دەبێت)" dir="auto"></textarea>
 <input id="cnote" placeholder="یان تێبینییەک بۆ ئەو کۆدانەی بەبێ ناو دروست دەکرێن">
 <button id="cgen" class="opt">دروستکردنی کۆد</button>
-<pre id="cnew" dir="ltr" style="white-space:pre-wrap;user-select:all"></pre>
-<button id="ccopy" class="opt" hidden>کۆپیکردنی کۆدەکان</button>
 <input id="cfind" placeholder="گەڕان لە کۆدەکان بە ناو یان کۆد..." dir="auto">
 <div id="clist"></div>
 </section>
@@ -593,12 +591,9 @@ $("cgen").onclick=async()=>{
   const rows=names.length?names.map(nm=>mk(nm)):Array.from({length:n},()=>mk($("cnote").value.trim()||null));
   try{
     await api("/rest/v1/codes","POST",rows);
-    $("cnew").textContent=rows.map(r=>(r.note?r.note+" — ":"")+dash(r.code)).join("\n"); $("ccopy").hidden=false; $("cnames").value="";
+    $("cnames").value="";
     say("کۆدەکان دروست کران ✅"); listCodes();
   }catch(e){say("هەڵە: "+e.message)}
-};
-$("ccopy").onclick=()=>{
-  try{navigator.clipboard.writeText($("cnew").textContent);say("کۆپی کرا ✅")}catch(e){say("کۆدەکان دیاری بکە و کۆپییان بکە")}
 };
 async function listCodes(){
   const box2=$("clist"); box2.innerHTML="";
@@ -628,6 +623,12 @@ async function listCodes(){
         const tg=el("button",c.disabled?"چالاککردنەوە":"ڕاگرتن",ac);
         tg.onclick=async()=>{
           try{await api("/rest/v1/codes?code=eq."+c.code,"PATCH",{disabled:!c.disabled});await listCodes()}catch(e){say("هەڵە: "+e.message)}
+        };
+        const cp=el("button","کۆپی",ac);
+        cp.onclick=async()=>{
+          const txt=(c.note?c.note+" — ":"")+dash(c.code);
+          try{await navigator.clipboard.writeText(txt);say("کۆپی کرا ✅")}
+          catch(e){const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");say("کۆپی کرا ✅")}catch(_){say(txt)}ta.remove()}
         };
         const dl=el("button","سڕینەوە",ac);
         dl.onclick=async()=>{
