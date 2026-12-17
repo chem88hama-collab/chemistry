@@ -331,8 +331,16 @@ function drawExam(){
     x.o.forEach((o,i)=>{
       const b=optBtn(card,i,lang==="en"?o:ltr(o));
       if(done){b.disabled=true;if(i===x.c)b.classList.add("ok");else if(picks[n]===i)b.classList.add("no")}
-      else{if(picks[n]===i)b.classList.add("on");b.onclick=()=>{picks[n]=i;card.querySelectorAll("button").forEach(y=>y.classList.toggle("on",y===b))}}
+      else{if(picks[n]===i)b.classList.add("on");b.onclick=()=>{picks[n]=i;card.querySelectorAll(".opt").forEach(y=>y.classList.toggle("on",y===b))}}
     });
+    if(done){
+      const sol=document.createElement("div");sol.className="sol";sol.hidden=true;
+      sol.textContent="✔ "+"ABCDEFGH"[x.c]+") "+x.o[x.c]+"\n"+(x.s||tr("شیکار هێشتا نەنووسراوە."));
+      const sb=el("button","شیکار",card);sb.onclick=()=>sol.hidden=!sol.hidden;card.append(sol);
+    }
+    const it={q:x0.q,kind:"exam"};
+    if(!x0.t&&!x0.img&&window.basketBtn)basketBtn(card,it);
+    if(window.reportBtn)reportBtn(card,{q:"["+e.year+" #"+(n+1)+"] "+x0.q,kind:"exam"});
   });
   el("button",done?"دووبارە تاقی بکەرەوە":"تەواوم کرد",box,"opt").onclick=()=>{
     if(done)picks={};
@@ -666,7 +674,7 @@ async function drawReports(){
   r.forEach(x=>{
     const c=el("section","",n);
     el("p",x.note,c).dir="auto";
-    const q=el("small","بەند "+x.ch+"، کەرت "+x.p+" — "+(x.qtext||""),c); q.dir="auto"; q.style.display="block";
+    const q=el("small",(x.kind==="exam"?"ئەسیلەی وزاری":"بەند "+x.ch+"، کەرت "+x.p)+" — "+(x.qtext||""),c); q.dir="auto"; q.style.display="block";
     const row=el("div","",c,"tools");
     el("button","تەواو بوو ✓",row).onclick=async()=>{try{await api("/rest/v1/reports?id=eq."+x.id,"PATCH",{done:true});await loadReports();await drawReports()}catch(e){say("هەڵە: "+e.message)}};
     const d=el("button","سڕینەوە",row);
@@ -722,7 +730,8 @@ if(!mk.info.date){const d=new Date();mk.info.date=d.getFullYear()+"-"+String(d.g
 const mkSave=()=>{try{localStorage.setItem("mk-info",JSON.stringify(Object.assign({},mk.info,{date:""})))}catch(e){}};
 const dateK=v=>v?v.replace(/(\d+)-0?(\d+)-0?(\d+)/,"$1/$2/$3").replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]):"............";
 const MK_FONTS=["Noto Naskh Arabic","Noto Kufi Arabic","Noto Sans Arabic","Vazirmatn","Amiri","Scheherazade New","Lateef","Unikurd Jino","Tahoma"];
-const mkPool=k=>(k==="mcq"?data.mcq.concat(data.quiz):data.solve).filter(x=>(!mk.basketOnly||bk().includes(x.q))&&(!mk.ch||x.ch===mk.ch)&&(!mk.p||x.p===mk.p)&&(!mk.word||(x.q+(x.o||[]).join(" ")).includes(mk.word)));
+window.exPool=()=>{const o=[];(EXAMS||[]).forEach(e=>e.q.forEach(x=>{if(!x.t&&!x.img)o.push({q:x.q,o:x.o,c:x.c,s:"",ch:0,p:0,kind:"mcq",ex:1})}));return o};
+const mkPool=k=>(k==="mcq"?data.mcq.concat(data.quiz,exPool().filter(x=>bk().includes(x.q))):data.solve).filter(x=>(!mk.basketOnly||bk().includes(x.q))&&(x.ex||(!mk.ch||x.ch===mk.ch)&&(!mk.p||x.p===mk.p))&&(!mk.word||(x.q+(x.o||[]).join(" ")).includes(mk.word)));
 const mkSum=k=>mk.sel.filter(s=>s.k===k).reduce((a,s)=>a+s.m,0);
 const kn=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
 const glabel=(k,g)=>"پ"+kn(gnum(k,g));
@@ -1087,7 +1096,7 @@ setTimeout(loadAnn,1500);setInterval(loadAnn,300000);
 // ---- ئەسیلەی ئۆنلاین (مامۆستا/ئەدمین)
 const link=c=>location.origin+location.pathname.replace(/index\.html$/,"")+"?exam="+c;
 $("mOnl").onclick=()=>openPanel("ئەسیلەی ئۆنلاین",b=>{
-  const all=[].concat(data.mcq,data.quiz);
+  const all=[].concat(data.mcq,data.quiz,exPool());
   const sel=[...new Set(bk())].map(q=>all.find(x=>x.q===q)).filter(x=>x&&x.o&&x.o.length);
   el("small","پرسیارەکان لە «لیستی تاقیکردنەوە» وەردەگیرێن: لەژێر هەر پرسیارێک دوگمەی ➕ بکە. ئێستا: "+sel.length+" پرسیار",b).style.display="block";
   const ti=el("input","",b);ti.placeholder=tr("ناوی ئەسیلە");ti.dir="auto";
@@ -1131,7 +1140,7 @@ async function showResults(x){
 }
 function paintTools(){
   const r=me.role,ad=r==="admin",tc=ad||r==="teacher";
-  $("mOnl").hidden=!tc;["mAnn","mTrash","mBak","mImp"].forEach(i=>$(i).hidden=!ad);
+  $("mOnl").hidden=!tc;{const qb=document.querySelector('[data-v="quiz"]');qb.hidden=r==="teacher";if(r==="teacher"&&view==="quiz"){view="list";shuffle=false;render()}}["mAnn","mTrash","mBak","mImp"].forEach(i=>$(i).hidden=!ad);
 }
 const _rm=refreshMe;refreshMe=async function(){const x=await _rm.apply(this,arguments);paintTools();return x};
 $("dots").addEventListener("click",paintTools);paintTools();
