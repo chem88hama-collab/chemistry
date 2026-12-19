@@ -292,8 +292,9 @@ function optBtn(parent,i,text){
 const PHONE="9647732654994", PHONE_SHOW="07732654994";
 function buyBlock(parent){
   const d=el("div","",parent);
-  el("p","💳 کڕینی کۆد: خوێندکار 10,000 دینار بۆ ساڵێک.",d).style.marginBottom="2px";
-  el("p","کڕینی کۆدی مامۆستا: 40,000 دینار بۆ ساڵێک.",d).style.marginTop="14px";
+  const pr=el("div","",d);pr.style.cssText="display:grid;grid-template-columns:auto 1fr;column-gap:5px;row-gap:10px;margin:12px 0;font-size:15px;white-space:nowrap";
+  el("span","💳 کڕینی کۆد:",pr);el("span","خوێندکار: 10,000 دینار بۆ ساڵێک.",pr);
+  el("span","",pr);el("span","مامۆستا: 40,000 دینار بۆ ساڵێک.",pr);
   const go=(u)=>{open(u,"_blank")||(location.href=u)};
   const msg=who=>"سڵاو مامۆستا، دەمەوێت کۆدی گەنجینەی کیمیا بکڕم ("+who+")";
   el("button","کڕینی کۆدی خوێندکار — WhatsApp",d,"opt").onclick=()=>go("https://wa.me/"+PHONE+"?text="+encodeURIComponent(msg("خوێندکار")));
@@ -904,7 +905,7 @@ en:{
 "هێشتا هیچ ئاگادارکردنەوەیەک نییە.":"No notifications yet.",
 "کۆدی چالاککردن":"Activation code","چالاککردنی کۆد":"Activate code","چوونەژوورەوەی ئەدمین":"Admin login","چوونەدەرەوە":"Log out","چوونەژوورەوە":"Log in",
 "کۆدەکە لێرە بنووسە":"Type the code here","ئیمەیڵ":"Email","وشەی نهێنی":"Password",
-"💳 کڕینی کۆد: خوێندکار 10,000 دینار بۆ ساڵێک.":"💳 Buy a code: Student 10,000 IQD per year.","کڕینی کۆدی مامۆستا: 40,000 دینار بۆ ساڵێک.":"Teacher code: 40,000 IQD per year.",
+"💳 کڕینی کۆد:":"💳 Buy a code:","خوێندکار: 10,000 دینار بۆ ساڵێک.":"Student: 10,000 IQD per year.","مامۆستا: 40,000 دینار بۆ ساڵێک.":"Teacher: 40,000 IQD per year.",
 "کڕینی کۆدی خوێندکار — WhatsApp":"Buy student code — WhatsApp","کڕینی کۆدی مامۆستا — WhatsApp":"Buy teacher code — WhatsApp","پەیوەندی بە Telegram":"Contact via Telegram",
 "🔒 ئەم بەشە تەنها بە کۆد دەکرێتەوە. بەندی ١ کەرتی ١ بەخۆڕایییە.":"🔒 This section opens only with a code. Chapter 1, part 1 is free.","چالاککردن":"Activate",
 "بینینی وەڵام و شیکار":"Show answer and solution","شیکار":"Solution","شیکار هێشتا نەنووسراوە.":"No solution written yet.","هێشتا پرسیار لێرە نییە.":"No questions here yet.","هێشتا تاقیکردنەوە لێرە نییە 🧪":"No experiments here yet 🧪",
