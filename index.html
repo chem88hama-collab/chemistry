@@ -505,14 +505,14 @@ const cachedMe=()=>{try{const c=JSON.parse(localStorage.getItem("gk-me"));return
 const offBar=on=>{const b=document.getElementById("offb");if(b)b.hidden=!on};
 async function refreshMe(){
   const t=await ensure();
-  me.uid=t?jwt(t).sub||null:null; me.role=null; let exp=null;
+  me.uid=t?jwt(t).sub||null:null; me.role=null; me.code=null; let exp=null;
   if(admin)me.role="admin";
   else if(t){
-    try{const r=await api("/rest/v1/rpc/my_access","POST",{});me.role=r&&r.role||null;exp=r&&r.exp;mark(r);
-      try{if(me.role)localStorage.setItem("gk-me",JSON.stringify({role:me.role,exp:exp||null,at:Date.now()}));else localStorage.removeItem("gk-me")}catch(_){}
-    }catch(e){if(isNet(e)){const c=cachedMe();if(c){me.role=c.role;exp=c.exp}}}
+    try{const r=await api("/rest/v1/rpc/my_access","POST",{});me.role=r&&r.role||null;me.code=r&&r.code||null;exp=r&&r.exp;mark(r);
+      try{if(me.role)localStorage.setItem("gk-me",JSON.stringify({role:me.role,code:me.code,exp:exp||null,at:Date.now()}));else localStorage.removeItem("gk-me")}catch(_){}
+    }catch(e){if(isNet(e)){const c=cachedMe();if(c){me.role=c.role;me.code=c.code||null;exp=c.exp}}}
   }
-  else if(!navigator.onLine){const c=cachedMe();if(c){me.role=c.role;exp=c.exp}}
+  else if(!navigator.onLine){const c=cachedMe();if(c){me.role=c.role;me.code=c.code||null;exp=c.exp}}
   document.body.classList.toggle("lock",me.role!=="admin");
   if(!me.role||me.role==="admin")mark(null);
   $("role").dataset.ku=ROLES[me.role]||"میوان"; $("role").textContent=tr($("role").dataset.ku);
@@ -1021,7 +1021,7 @@ if(lang!=="ku")applyLang();
 <script>
 // ===== ئامرازە نوێیەکان: پێشکەوتن، نوێکردنەوە، لابران، پشتگیری، ئاگادارکردنەوە، ئەسیلەی ئۆنلاین =====
 (function(){
-const APP_VER="4.4";
+const APP_VER="4.5";
 Object.assign(LT.en,{
 "📈 پێشکەوتنی من":"📈 My progress","🔄 نوێکردنەوەی ئەپ":"🔄 Update app","پێشکەوتنی من":"My progress","وەشان":"Version",
 "وەڵامدراو":"Answered","ڕێژەی ڕاست":"Correct rate","دەفتەری هەڵەکان":"Mistakes notebook","مێژووی خودهەڵسەنگاندن":"Self-test history",
@@ -1045,10 +1045,11 @@ const fmt=t=>new Date(t).toLocaleDateString("en-GB")+" "+new Date(t).toLocaleTim
 const copyTxt=async t=>{try{await navigator.clipboard.writeText(t);say("کۆپی کرا ✅")}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");say("کۆپی کرا ✅")}catch(_){say(t)}a.remove()}};
 
 // ---- پێشکەوتنی من (لەسەر ئامێرەکە)
-const PK="gk-prog",key=x=>String(x.id||x.q);
+const PKey=()=>"gk-prog:"+(me.role==="admin"?"admin":(me.code||"guest")),key=x=>String(x.id||x.q);
+try{localStorage.removeItem("gk-prog")}catch(e){}
 const norm=o=>{o=o&&typeof o==="object"?o:{};o.a=o.a||{};o.h=o.h||[];o.d=o.d||[];o.f=o.f||{};return o};
-const pget=()=>{try{return norm(JSON.parse(localStorage.getItem(PK)))}catch(e){return norm({})}};
-const pset=o=>{try{localStorage.setItem(PK,JSON.stringify(o))}catch(e){}schedSave()};
+const pget=()=>{try{return norm(JSON.parse(localStorage.getItem(PKey())))}catch(e){return norm({})}};
+const pset=o=>{try{localStorage.setItem(PKey(),JSON.stringify(o))}catch(e){}schedSave()};
 const dstr=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const streakOf=p=>{const st=new Set(p.d);const d=new Date();if(!st.has(dstr(d)))d.setDate(d.getDate()-1);let n=0;while(st.has(dstr(d))){n++;d.setDate(d.getDate()-1)}return n};
 window.track=(item,ok)=>{const p=pget(),k=key(item),a=p.a[k]||(p.a[k]={r:0,w:0});ok?a.r++:a.w++;a.l=ok?1:0;a.t=Date.now();
@@ -1450,7 +1451,7 @@ async function pullP(){
   if(!canSync())return;
   try{const r=await api("/rest/v1/rpc/get_progress","POST",{});
     const m=r&&typeof r==="object"?pmerge(pget(),norm(r)):pget();
-    try{localStorage.setItem(PK,JSON.stringify(m))}catch(e){}
+    try{localStorage.setItem(PKey(),JSON.stringify(m))}catch(e){}
     pushP()}catch(e){}
 }
 let pulled="";
@@ -1465,7 +1466,7 @@ function bakCheck(){
   el("button","پشتگیری ئێستا",bakB).onclick=()=>{bakB.hidden=true;$("mBak").click()};
   el("button","دواتر",bakB).onclick=()=>{try{localStorage.setItem("gk-bakx",String(Date.now()))}catch(e){}bakB.hidden=true};
 }
-window.onMe=()=>{bakCheck();const id=(me.uid||"")+"|"+(me.role||"");if(me.role&&me.role!=="admin"&&pulled!==id){pulled=id;pullP()}};
+window.onMe=()=>{bakCheck();const id=(me.code||"")+"|"+(me.role||"");if(me.role&&me.role!=="admin"&&pulled!==id){pulled=id;pullP()}};
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")pushP()});
 addEventListener("online",()=>{pulled="";refreshMe().then(load)});
 addEventListener("offline",()=>offBar(true));
