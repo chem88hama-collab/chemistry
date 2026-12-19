@@ -292,13 +292,14 @@ function optBtn(parent,i,text){
 const PHONE="9647732654994", PHONE_SHOW="07732654994";
 function buyBlock(parent){
   const d=el("div","",parent);
-  el("p","💳 کڕینی کۆد: خوێندکار 5,000 دینار بۆ ساڵێک (هەموو بەشەکان) · مامۆستا 25,000 دینار بۆ ساڵێک.",d);
+  el("p","💳 کڕینی کۆد: خوێندکار 10,000 دینار بۆ ساڵێک.",d).style.marginBottom="2px";
+  el("p","کڕینی کۆدی مامۆستا: 40,000 دینار بۆ ساڵێک.",d).style.marginTop="14px";
   const go=(u)=>{open(u,"_blank")||(location.href=u)};
   const msg=who=>"سڵاو مامۆستا، دەمەوێت کۆدی گەنجینەی کیمیا بکڕم ("+who+")";
   el("button","کڕینی کۆدی خوێندکار — WhatsApp",d,"opt").onclick=()=>go("https://wa.me/"+PHONE+"?text="+encodeURIComponent(msg("خوێندکار")));
   el("button","کڕینی کۆدی مامۆستا — WhatsApp",d,"opt").onclick=()=>go("https://wa.me/"+PHONE+"?text="+encodeURIComponent(msg("مامۆستا")));
   el("button","پەیوەندی بە Telegram",d,"opt").onclick=()=>go("https://t.me/+"+PHONE);
-  const p=el("p","ژمارە: "+PHONE_SHOW+" — پارەدان بە کاردی ڕافیدەین یان AsiaPay بۆ هەمان ژمارە. دوای پارەدان، کۆدەکەت بۆ دەنێردرێت.",d);
+  const p=el("p","ژمارە: "+PHONE_SHOW+" — پارەدان بە Qi card یان AsiaPay بۆ هەمان ژمارە. دوای پارەدان، کۆدەکەت بۆ دەنێردرێت.",d);
   p.dir="auto";
 }
 function lockBox(){
@@ -903,7 +904,7 @@ en:{
 "هێشتا هیچ ئاگادارکردنەوەیەک نییە.":"No notifications yet.",
 "کۆدی چالاککردن":"Activation code","چالاککردنی کۆد":"Activate code","چوونەژوورەوەی ئەدمین":"Admin login","چوونەدەرەوە":"Log out","چوونەژوورەوە":"Log in",
 "کۆدەکە لێرە بنووسە":"Type the code here","ئیمەیڵ":"Email","وشەی نهێنی":"Password",
-"💳 کڕینی کۆد: خوێندکار 5,000 دینار بۆ ساڵێک (هەموو بەشەکان) · مامۆستا 25,000 دینار بۆ ساڵێک.":"💳 Buy a code: Student 5,000 IQD per year (all sections) · Teacher 25,000 IQD per year.",
+"💳 کڕینی کۆد: خوێندکار 10,000 دینار بۆ ساڵێک.":"💳 Buy a code: Student 10,000 IQD per year.","کڕینی کۆدی مامۆستا: 40,000 دینار بۆ ساڵێک.":"Teacher code: 40,000 IQD per year.",
 "کڕینی کۆدی خوێندکار — WhatsApp":"Buy student code — WhatsApp","کڕینی کۆدی مامۆستا — WhatsApp":"Buy teacher code — WhatsApp","پەیوەندی بە Telegram":"Contact via Telegram",
 "🔒 ئەم بەشە تەنها بە کۆد دەکرێتەوە. بەندی ١ کەرتی ١ بەخۆڕایییە.":"🔒 This section opens only with a code. Chapter 1, part 1 is free.","چالاککردن":"Activate",
 "بینینی وەڵام و شیکار":"Show answer and solution","شیکار":"Solution","شیکار هێشتا نەنووسراوە.":"No solution written yet.","هێشتا پرسیار لێرە نییە.":"No questions here yet.","هێشتا تاقیکردنەوە لێرە نییە 🧪":"No experiments here yet 🧪",
@@ -932,7 +933,7 @@ const LP=[
  [/^گەڕان لە (\d+) پرسیاردا\.\.\.$/,{en:"Search $1 questions..."}],
  [/^نمرەکەت: (\d+) لە (\d+)$/,{en:"Your score: $1 of $2"}],
  [/^کردنەوەی مەلزەمە — بەندی (\d+)، کەرتی (\d+) 📖$/,{en:"Open handout — Chapter $1, Part $2 📖"}],
- [/^ژمارە: (\S+) — .*$/,{en:"Number: $1 — pay by Rafidain card or AsiaPay to the same number. After payment your code will be sent to you."}]
+ [/^ژمارە: (\S+) — .*$/,{en:"Number: $1 — pay by Qi card or AsiaPay to the same number. After payment your code will be sent to you."}]
 ];
 tr=s=>{
   s=String(s); if(lang==="ku")return s;
