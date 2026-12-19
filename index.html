@@ -125,6 +125,7 @@ html{background:#96B482}html.dk{background:#222D18}
 body{font-weight:600}button,input,select,textarea{font-weight:600}small,.grid small,button small{font-weight:500}
 .ct{width:100%;border-collapse:collapse;margin:6px 0 14px;font-size:14px}.ct th,.ct td{border:1px solid rgba(255,255,255,.22);padding:6px 5px;text-align:center;vertical-align:middle}.ct th{background:rgba(255,255,255,.12)}.ct button{display:block;width:100%;margin:3px 0;padding:6px 4px;font-size:13px}#msg{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:99;background:#1f220e;color:#f4f6d2;padding:12px 20px;border-radius:14px;box-shadow:0 4px 18px #0008;display:none;max-width:88vw;text-align:center}#msg.on{display:block}#msg:empty{display:none!important}.cact{display:flex;gap:4px;margin-top:6px}.cact button{flex:1;margin:0!important;width:auto!important;display:block}.cact button{padding:6px 2px!important;font-size:12px!important;min-width:0}.ct td:nth-child(2){min-width:150px}#tp,#ann{margin-top:10px}#ann{border:1px solid #e6cf55}#ann p{margin:0 0 8px}#tp textarea,#tp input{width:100%;margin:6px 0}#ver{display:block;text-align:center;opacity:.7;margin-top:6px}#omain{max-width:640px;margin:auto}#maker .tools button.on{background:#c8c81c!important;color:#1b1e06!important;box-shadow:inset 0 0 0 2px #fff9,0 0 0 2px #c8c81c}html.dk #maker .tools button.on{background:#b3b31a!important}.ct.cc{width:100%}.ct.cc th:first-child,.ct.cc td:first-child{width:1%;white-space:nowrap;padding:6px 4px;min-width:3ch}.ct.cc th:nth-child(3),.ct.cc td:nth-child(3){width:1%;white-space:nowrap;padding:6px 6px}.ct.cc td:nth-child(2) .cact{justify-content:flex-start}
 #offb{margin:0 0 8px;padding:6px 10px;border-radius:12px;background:#222D18;color:#fff;font-size:13px;text-align:center}
+#bakb{margin:0 0 8px;padding:8px 10px;border-radius:12px;background:#8a5a00;color:#fff;font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}#bakb[hidden]{display:none}#bakb span{flex:1;min-width:150px}#bakb button{padding:4px 10px;font-size:13px;border-radius:10px;background:#fff;color:#222}
 </style>
 </head>
 <body class="lock">
@@ -1020,7 +1021,7 @@ if(lang!=="ku")applyLang();
 <script>
 // ===== ئامرازە نوێیەکان: پێشکەوتن، نوێکردنەوە، لابران، پشتگیری، ئاگادارکردنەوە، ئەسیلەی ئۆنلاین =====
 (function(){
-const APP_VER="4.3";
+const APP_VER="4.4";
 Object.assign(LT.en,{
 "📈 پێشکەوتنی من":"📈 My progress","🔄 نوێکردنەوەی ئەپ":"🔄 Update app","پێشکەوتنی من":"My progress","وەشان":"Version",
 "وەڵامدراو":"Answered","ڕێژەی ڕاست":"Correct rate","دەفتەری هەڵەکان":"Mistakes notebook","مێژووی خودهەڵسەنگاندن":"Self-test history",
@@ -1113,6 +1114,7 @@ $("mBak").onclick=async()=>{
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="gk-backup-"+new Date().toISOString().slice(0,10)+".json";
   document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
   say("دابەزی ✅ پرسیار: "+out.questions.length+" · کۆد: "+out.codes.length+(errs.length?" · هەڵە: "+errs.join(" ; "):""));
+  if(!errs.length){try{localStorage.setItem("gk-bak",String(Date.now()))}catch(e){}bakCheck()}
 };
 $("mImp").onclick=()=>openPanel("هێنان لە فایل",b=>{
   el("p","فایلی پشتگیری (.json) هەڵبژێرە. پرسیار و کۆدی هاوشێوە نوێ دەکرێنەوە، ئەوانی نوێ زیاد دەکرێن. هیچ شتێک ناسڕدرێتەوە.",b);
@@ -1259,14 +1261,11 @@ if(EX){
     const fin=el("button","ناردن",om,"opt");
     async function submit(){
       if(submitted)return;submitted=true;clearInterval(iv);fin.hidden=true;
-      let sc=0;ex.qs.forEach((x,n)=>{if(picks[n]===x.c)sc++});
-      let saved=true;try{await api("/rest/v1/rpc/submit_online_result","POST",{c:EX,nm:name,sc,tot:ex.qs.length,ans:ex.qs.map((x,n)=>picks[n]==null?-1:picks[n])},"return=minimal")}catch(e){saved=false}
-      ex.qs.forEach((x,n)=>{
-        const c=x._c;c.querySelectorAll(".opt").forEach((b,i)=>{b.disabled=true;b.classList.remove("on");if(i===x.c)b.classList.add("ok");else if(picks[n]===i)b.classList.add("no")});
-        if(x.s){const s=el("div","",c,"sol");s.textContent=x.s}
-      });
-      const r=el("section","",om);const h=el("h2",tr("نمرەت")+": "+sc+" "+tr("لە")+" "+ex.qs.length,r);h.dir="auto";
-      if(!saved)el("p","نمرەکەت نەنێردرا، پەیوەندی بە مامۆستاوە بکە",r);
+      let res=null;
+      try{res=await api("/rest/v1/rpc/submit_online_exam","POST",{c:EX,nm:name,ans:ex.qs.map((x,n)=>picks[n]==null?-1:picks[n])})}catch(e){}
+      if(!res||res.score==null){submitted=false;fin.hidden=false;return say("نەنێردرا. ئینتەرنێتەکەت بپشکنە و دووبارە «ناردن» بکە.")}
+      ex.qs.forEach(x=>{x._c.querySelectorAll(".opt").forEach(b=>{b.disabled=true})});
+      const r=el("section","",om);const h=el("h2",tr("نمرەت")+": "+res.score+" "+tr("لە")+" "+res.total,r);h.dir="auto";
       el("button","گەڕانەوە بۆ ئەپ",r,"opt").onclick=()=>{location.href=location.pathname};
       r.scrollIntoView();
     }
@@ -1455,7 +1454,18 @@ async function pullP(){
     pushP()}catch(e){}
 }
 let pulled="";
-window.onMe=()=>{const id=(me.uid||"")+"|"+(me.role||"");if(me.role&&me.role!=="admin"&&pulled!==id){pulled=id;pullP()}};
+const bakB=document.createElement("div");bakB.id="bakb";bakB.hidden=true;document.getElementById("offb").after(bakB);
+function bakCheck(){
+  bakB.hidden=true;if(me.role!=="admin")return;
+  let t=0,x=0;try{t=+localStorage.getItem("gk-bak")||0;x=+localStorage.getItem("gk-bakx")||0}catch(e){}
+  const days=t?Math.floor((Date.now()-t)/864e5):null;
+  if(days!==null&&days<7)return;if(Date.now()-x<864e5)return;
+  bakB.hidden=false;bakB.innerHTML="";
+  el("span",days===null?"⚠ هێشتا پشتگیریت (Backup) نەکردووە":"⚠ "+days+" ڕۆژە پشتگیریت (Backup) نەکردووە",bakB);
+  el("button","پشتگیری ئێستا",bakB).onclick=()=>{bakB.hidden=true;$("mBak").click()};
+  el("button","دواتر",bakB).onclick=()=>{try{localStorage.setItem("gk-bakx",String(Date.now()))}catch(e){}bakB.hidden=true};
+}
+window.onMe=()=>{bakCheck();const id=(me.uid||"")+"|"+(me.role||"");if(me.role&&me.role!=="admin"&&pulled!==id){pulled=id;pullP()}};
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")pushP()});
 addEventListener("online",()=>{pulled="";refreshMe().then(load)});
 addEventListener("offline",()=>offBar(true));
