@@ -642,7 +642,10 @@ async function listCodes(){
         const cd=el("td","",r); cd.dir="ltr"; cd.style.whiteSpace="nowrap";
         cd.textContent=dash(c.code);
         const sm=el("small",(used[c.code]||0)+"/"+c.max_devices+(c.days?" · "+c.days+" day":""),cd); sm.style.display="block";
-        if(exp[c.code]){const ex=el("small","",cd);ex.style.display="block";ex.dir="rtl";ex.textContent=tr("تا")+" "+new Date(exp[c.code]).toISOString().slice(0,10)}
+        {const ex=el("small","",cd);ex.style.display="block";ex.dir="rtl";
+         if(exp[c.code])ex.textContent=tr("تا")+" "+new Date(exp[c.code]).toISOString().slice(0,10);
+         else if(used[c.code])ex.textContent=tr("بێ سنوور");
+         else ex.textContent=tr("نەچالاککراوە")}
         const ac=el("div","",n); ac.className="cact";
         const tg=el("button",c.disabled?"چالاککردنەوە":"ڕاگرتن",ac);
         tg.onclick=async()=>{
