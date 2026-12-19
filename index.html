@@ -123,7 +123,8 @@ html.dk .grid small{color:var(--ink)}
 html:not(.dk) .name b{color:#1c2810}html:not(.dk) .name small,html:not(.dk) .lg small.tn{color:#1c2810}
 html{background:#96B482}html.dk{background:#222D18}
 body{font-weight:600}button,input,select,textarea{font-weight:600}small,.grid small,button small{font-weight:500}
-.ct{width:100%;border-collapse:collapse;margin:6px 0 14px;font-size:14px}.ct th,.ct td{border:1px solid rgba(255,255,255,.22);padding:6px 5px;text-align:center;vertical-align:middle}.ct th{background:rgba(255,255,255,.12)}.ct button{display:block;width:100%;margin:3px 0;padding:6px 4px;font-size:13px}#msg{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:99;background:#1f220e;color:#f4f6d2;padding:12px 20px;border-radius:14px;box-shadow:0 4px 18px #0008;display:none;max-width:88vw;text-align:center}#msg.on{display:block}#msg:empty{display:none!important}.cact{display:flex;gap:4px;margin-top:6px}.cact button{flex:1;margin:0!important;width:auto!important;display:block}.cact button{padding:6px 2px!important;font-size:12px!important;min-width:0}.ct td:nth-child(2){min-width:150px}#tp,#ann{margin-top:10px}#ann{border:1px solid #e6cf55}#ann p{margin:0 0 8px}#tp textarea,#tp input{width:100%;margin:6px 0}#ver{display:block;text-align:center;opacity:.7;margin-top:6px}#omain{max-width:640px;margin:auto}#maker .tools button.on{background:#c8c81c!important;color:#1b1e06!important;box-shadow:inset 0 0 0 2px #fff9,0 0 0 2px #c8c81c}html.dk #maker .tools button.on{background:#b3b31a!important}</style>
+.ct{width:100%;border-collapse:collapse;margin:6px 0 14px;font-size:14px}.ct th,.ct td{border:1px solid rgba(255,255,255,.22);padding:6px 5px;text-align:center;vertical-align:middle}.ct th{background:rgba(255,255,255,.12)}.ct button{display:block;width:100%;margin:3px 0;padding:6px 4px;font-size:13px}#msg{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:99;background:#1f220e;color:#f4f6d2;padding:12px 20px;border-radius:14px;box-shadow:0 4px 18px #0008;display:none;max-width:88vw;text-align:center}#msg.on{display:block}#msg:empty{display:none!important}.cact{display:flex;gap:4px;margin-top:6px}.cact button{flex:1;margin:0!important;width:auto!important;display:block}.cact button{padding:6px 2px!important;font-size:12px!important;min-width:0}.ct td:nth-child(2){min-width:150px}#tp,#ann{margin-top:10px}#ann{border:1px solid #e6cf55}#ann p{margin:0 0 8px}#tp textarea,#tp input{width:100%;margin:6px 0}#ver{display:block;text-align:center;opacity:.7;margin-top:6px}#omain{max-width:640px;margin:auto}#maker .tools button.on{background:#c8c81c!important;color:#1b1e06!important;box-shadow:inset 0 0 0 2px #fff9,0 0 0 2px #c8c81c}html.dk #maker .tools button.on{background:#b3b31a!important}.ct.cc{width:100%}.ct.cc th:first-child,.ct.cc td:first-child{width:1%;white-space:nowrap;padding:6px 4px;min-width:3ch}.ct.cc th:nth-child(3),.ct.cc td:nth-child(3){width:1%;white-space:nowrap;padding:6px 6px}.ct.cc td:nth-child(2) .cact{justify-content:flex-start}
+</style>
 </head>
 <body class="lock">
 <main>
@@ -629,7 +630,7 @@ async function listCodes(){
       const rs=list.filter(c=>c.role===role);
       el("b",title+" ("+rs.length+")",box2).style.display="block";
       const wrap=el("div","",box2); wrap.style.overflowX="auto";
-      const t=el("table","",wrap); t.className="ct";
+      const t=el("table","",wrap); t.className="ct cc";
       const h=el("tr","",el("thead","",t));
       ["#","ناو","کۆد"].forEach(x=>el("th",x,h));
       const tb=el("tbody","",t);
@@ -640,7 +641,8 @@ async function listCodes(){
         const n=el("td",(c.note||"—")+(c.disabled?" · ڕاگیراوە":""),r); n.dir="auto";
         const cd=el("td","",r); cd.dir="ltr"; cd.style.whiteSpace="nowrap";
         cd.textContent=dash(c.code);
-        const sm=el("small"," "+(used[c.code]||0)+"/"+c.max_devices+(c.days?" · "+c.days+"d":"")+(exp[c.code]?" · "+tr("تا")+" "+new Date(exp[c.code]).toISOString().slice(0,10):""),cd); sm.style.display="block";
+        const sm=el("small",(used[c.code]||0)+"/"+c.max_devices+(c.days?" · "+c.days+" day":""),cd); sm.style.display="block";
+        if(exp[c.code]){const ex=el("small","",cd);ex.style.display="block";ex.dir="rtl";ex.textContent=tr("تا")+" "+new Date(exp[c.code]).toISOString().slice(0,10)}
         const ac=el("div","",n); ac.className="cact";
         const tg=el("button",c.disabled?"چالاککردنەوە":"ڕاگرتن",ac);
         tg.onclick=async()=>{
