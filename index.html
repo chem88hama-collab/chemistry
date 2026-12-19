@@ -645,7 +645,7 @@ async function listCodes(){
         {const ex=el("small","",cd);ex.style.display="block";ex.dir="rtl";
          if(exp[c.code])ex.textContent=tr("تا")+" "+new Date(exp[c.code]).toISOString().slice(0,10);
          else if(used[c.code])ex.textContent=tr("بێ سنوور");
-         else ex.textContent=tr("نەچالاککراوە")}
+         else ex.textContent=tr("چالاک نەکراوە")}
         const ac=el("div","",n); ac.className="cact";
         const tg=el("button",c.disabled?"چالاککردنەوە":"ڕاگرتن",ac);
         tg.onclick=async()=>{
