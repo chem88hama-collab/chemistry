@@ -239,11 +239,21 @@ const box = document.getElementById("content");
 const search = document.getElementById("search");
 let tab="mcq", ch=1, part=1, shuffle=false;
 
+const LABS=[{ch:1,p:1,file:"labs/dissolve.html",t:"توانەوەی ئاوێتەکان لە ئاودا",en:"Dissolving compounds in water",d:"ئەنیمەیشنی سێ ڕەهەندی: ئاوێتەی ئایۆنی و گەردیی لە ئاودا دەتوێنەوە یان ناتوێنەوە",den:"3D animation: how ionic and molecular compounds dissolve (or not) in water"}];
+function openLab(L){
+  const ov=el("div","",document.body);ov.style.cssText="position:fixed;inset:0;z-index:99;background:#96B482;display:flex;flex-direction:column";
+  const bar=el("div","",ov);bar.style.cssText="display:flex;gap:8px;align-items:center;padding:8px 10px";
+  const x=el("button","✕ داخستن",bar,"opt");x.style.cssText="width:auto;margin:0";x.onclick=()=>ov.remove();
+  const tt=el("b",lang==="en"?L.en:L.t,bar);tt.style.cssText="flex:1;text-align:center";
+  const f=document.createElement("iframe");f.setAttribute("sandbox","allow-scripts");f.src=L.file;f.title=L.t;f.style.cssText="flex:1;width:100%;border:0;background:#fff";
+  f.onload=()=>{try{f.contentWindow.postMessage({lang:lang==="en"?"en":"ckb"},"*")}catch(e){}};
+  ov.append(f);
+}
 function grid(id,count,label,current,pick){
   const g=document.getElementById(id); g.innerHTML="";
   for(let i=1;i<=count;i++){
-    const pool=kind==="solve"?data.solve:kind==="mcq"?data.mcq.concat(data.quiz):[];
-    const n=pool.filter(x=>!catsOf(x).includes("private")&&(id==="chapters"?x.ch===i:x.ch===ch&&x.p===i)).length;
+    const pool=kind==="solve"?data.solve:kind==="mcq"?data.mcq.concat(data.quiz):kind==="lab"?LABS:[];
+    const n=pool.filter(x=>(kind==="lab"||!catsOf(x).includes("private"))&&(id==="chapters"?x.ch===i:x.ch===ch&&x.p===i)).length;
     const btn=el("button",label+" "+i,g,i===current?"on":"");
     const lock=!me.role&&(id==="chapters"?i!==1:!(ch===1&&i===1));
     if(lock)el("small","🔒",btn);
@@ -374,7 +384,9 @@ function render(){
     document.getElementById("cats").innerHTML="";
     return lockBox();
   }
-  if(kind==="lab")el("p","هێشتا تاقیکردنەوە لێرە نییە 🧪",box);
+  if(kind==="lab"){const ls=LABS.filter(l=>l.ch===ch&&l.p===part);
+    if(!ls.length)el("p","هێشتا تاقیکردنەوە لێرە نییە 🧪",box);
+    ls.forEach(L=>{const b=el("button","🧪 "+(lang==="en"?L.en:L.t),box,"opt");el("small",lang==="en"?L.den:L.d,b).style.cssText="display:block;font-weight:400;margin-top:4px";b.onclick=()=>openLab(L)})}
   if(kind==="book"){
     el("button","کردنەوەی مەلزەمە — بەندی "+ch+"، کەرتی "+part+" 📖",box,"opt").onclick=async()=>{
       try{ location.href=await bookUrl("malzama-"+ch+"-"+part+".pdf"); }
@@ -1021,7 +1033,7 @@ if(lang!=="ku")applyLang();
 <script>
 // ===== ئامرازە نوێیەکان: پێشکەوتن، نوێکردنەوە، لابران، پشتگیری، ئاگادارکردنەوە، ئەسیلەی ئۆنلاین =====
 (function(){
-const APP_VER="4.5";
+const APP_VER="4.6";
 Object.assign(LT.en,{
 "📈 پێشکەوتنی من":"📈 My progress","🔄 نوێکردنەوەی ئەپ":"🔄 Update app","پێشکەوتنی من":"My progress","وەشان":"Version",
 "وەڵامدراو":"Answered","ڕێژەی ڕاست":"Correct rate","دەفتەری هەڵەکان":"Mistakes notebook","مێژووی خودهەڵسەنگاندن":"Self-test history",
