@@ -621,8 +621,8 @@ async function listCodes(){
   const box2=$("clist"); box2.innerHTML="";
   try{
     const cs=await api("/rest/v1/codes?select=*&order=created_at.asc&limit=1000");
-    const ms=await api("/rest/v1/members?select=code&limit=3000");
-    const used={}; ms.forEach(m=>used[m.code]=(used[m.code]||0)+1);
+    const ms=await api("/rest/v1/members?select=code,expires_at,created_at&limit=3000");
+    const used={},exp={}; ms.forEach(m=>{used[m.code]=(used[m.code]||0)+1;const t=m.expires_at?Date.parse(m.expires_at):0;if(t>(exp[m.code]||0))exp[m.code]=t});
     const f=($("cfind").value||"").trim().toLowerCase().replace(/-/g,"");
     const list=cs.filter(c=>!f||((c.note||"")+c.code).toLowerCase().includes(f));
     [["student","خوێندکار"],["teacher","مامۆستا"]].forEach(([role,title])=>{
@@ -640,7 +640,7 @@ async function listCodes(){
         const n=el("td",(c.note||"—")+(c.disabled?" · ڕاگیراوە":""),r); n.dir="auto";
         const cd=el("td","",r); cd.dir="ltr"; cd.style.whiteSpace="nowrap";
         cd.textContent=dash(c.code);
-        const sm=el("small"," "+(used[c.code]||0)+"/"+c.max_devices+(c.days?" · "+c.days+"d":""),cd); sm.style.display="block";
+        const sm=el("small"," "+(used[c.code]||0)+"/"+c.max_devices+(c.days?" · "+c.days+"d":"")+(exp[c.code]?" · "+tr("تا")+" "+new Date(exp[c.code]).toISOString().slice(0,10):""),cd); sm.style.display="block";
         const ac=el("div","",n); ac.className="cact";
         const tg=el("button",c.disabled?"چالاککردنەوە":"ڕاگرتن",ac);
         tg.onclick=async()=>{
@@ -651,6 +651,19 @@ async function listCodes(){
           const txt=(c.note?c.note+" — ":"")+dash(c.code);
           try{await navigator.clipboard.writeText(txt);say("کۆپی کرا ✅")}
           catch(e){const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");say("کۆپی کرا ✅")}catch(_){say(txt)}ta.remove()}
+        };
+        const rn=el("button","+١ ساڵ",ac);
+        rn.onclick=async()=>{
+          if(!rn.dataset.s){rn.dataset.s=1;rn.textContent=tr("دڵنیایت؟");setTimeout(()=>{if(rn.isConnected){delete rn.dataset.s;rn.textContent=tr("+١ ساڵ")}},4000);return}
+          const mem=ms.filter(m=>m.code===c.code),now=Date.now();
+          if(c.days==null&&!mem.some(m=>m.expires_at))return say("ئەم کۆدە سنووری کاتی نییە");
+          const old=Math.max(now,...mem.map(m=>m.expires_at?Date.parse(m.expires_at):0)),ne=new Date(old+365*864e5);
+          const b0=mem.length?Math.min(...mem.map(m=>Date.parse(m.created_at))):now;
+          try{
+            if(mem.length)await api("/rest/v1/members?code=eq."+c.code+"&expires_at=not.is.null","PATCH",{expires_at:ne.toISOString()},"return=minimal");
+            await api("/rest/v1/codes?code=eq."+c.code,"PATCH",{days:Math.ceil((ne-b0)/864e5)},"return=minimal");
+            say(tr("درێژکرایەوە تا ")+ne.toISOString().slice(0,10)+" ✅");await listCodes();
+          }catch(e){say("هەڵە: "+e.message)}
         };
         const dl=el("button","سڕینەوە",ac);
         dl.onclick=async()=>{
@@ -981,7 +994,7 @@ if(lang!=="ku")applyLang();
 <script>
 // ===== ئامرازە نوێیەکان: پێشکەوتن، نوێکردنەوە، لابران، پشتگیری، ئاگادارکردنەوە، ئەسیلەی ئۆنلاین =====
 (function(){
-const APP_VER="4.1";
+const APP_VER="4.2";
 Object.assign(LT.en,{
 "📈 پێشکەوتنی من":"📈 My progress","🔄 نوێکردنەوەی ئەپ":"🔄 Update app","پێشکەوتنی من":"My progress","وەشان":"Version",
 "وەڵامدراو":"Answered","ڕێژەی ڕاست":"Correct rate","دەفتەری هەڵەکان":"Mistakes notebook","مێژووی خودهەڵسەنگاندن":"Self-test history",
@@ -1157,12 +1170,24 @@ async function showResults(x){
     el("button","⬅ گەڕانەوە",b).onclick=()=>$("mOnl").onclick();
     let rs=[];try{rs=await api("/rest/v1/online_results?exam_id=eq."+x.id+"&select=*&order=created_at.asc")}catch(e){return el("p","هەڵە: "+e.message,b)}
     if(!rs.length)return el("p","هێشتا هیچ قوتابییەک وەڵامی نەداوەتەوە.",b);
+    const pcOf=r=>r.total?Math.round(100*r.score/r.total):0;
+    rs=rs.slice().sort((p,q)=>pcOf(q)-pcOf(p)||Date.parse(p.created_at)-Date.parse(q.created_at));
     const w=el("div","",b);w.style.overflowX="auto";const t=el("table","",w);t.className="ct";
     const h=el("tr","",el("thead","",t));["#","ناو","نمرە","%","کات"].forEach(k=>el("th",k,h));
     const tb=el("tbody","",t);let sum=0;
     rs.forEach((r,i)=>{const tr0=el("tr","",tb);el("td",String(i+1),tr0);el("td",r.name,tr0).dir="auto";
-      el("td",r.score+"/"+r.total,tr0).dir="ltr";const pc=r.total?Math.round(100*r.score/r.total):0;sum+=pc;el("td",pc+"%",tr0).dir="ltr";el("td",fmt(r.created_at),tr0).dir="ltr"});
-    el("p","ناوەندی گشتی: "+Math.round(sum/rs.length)+"% · "+rs.length+" قوتابی",b);
+      el("td",r.score+"/"+r.total,tr0).dir="ltr";const pc=pcOf(r);sum+=pc;el("td",pc+"%",tr0).dir="ltr";el("td",fmt(r.created_at),tr0).dir="ltr"});
+    el("p","ناوەندی گشتی: "+Math.round(sum/rs.length)+"% · "+rs.length+" قوتابی (ڕیزبەندی بەپێی نمرە)",b);
+    const fn=(x.title||"exam").replace(/[^\p{L}\p{N} _.-]/gu,"").trim()||"exam";
+    el("button","⬇ Excel (CSV)",b,"opt").onclick=()=>{
+      const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
+      const csv="\uFEFF"+[["#","ناو","نمرە","کۆی گشتی","ڕێژە %","کات"].map(q).join(",")].concat(rs.map((r,i)=>[i+1,r.name,r.score,r.total,pcOf(r),fmt(r.created_at)].map(q).join(","))).join("\r\n");
+      const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download=fn+".csv";document.body.appendChild(a);a.click();a.remove()};
+    el("button","🖨 PDF / چاپکردن",b,"opt").onclick=()=>{
+      const e=v=>String(v==null?"":v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+      const w2=open("","_blank");if(!w2)return say("وێبگەڕ پەنجەرەی نوێی بلۆک کرد. ڕێگەی پێ بدە و دووبارە تاقی بکەرەوە.");
+      w2.document.write('<!doctype html><html dir="rtl" lang="ckb"><head><meta charset="utf-8"><title>'+e(x.title)+'</title><style>body{font-family:"Noto Naskh Arabic",Tahoma,Arial,sans-serif;padding:16px;font-weight:600}table{width:100%;border-collapse:collapse}th,td{border:1px solid #000;padding:6px;text-align:center}th{background:#eee}h2{text-align:center}</style></head><body><h2>'+e(x.title)+'</h2><table><tr><th>#</th><th>'+e(tr("ناو"))+'</th><th>'+e(tr("نمرە"))+'</th><th>%</th><th>'+e(tr("کات"))+'</th></tr>'+rs.map((r,i)=>"<tr><td>"+(i+1)+"</td><td>"+e(r.name)+"</td><td dir=ltr>"+r.score+"/"+r.total+"</td><td dir=ltr>"+pcOf(r)+"%</td><td dir=ltr>"+e(fmt(r.created_at))+"</td></tr>").join("")+'</table><p>'+e(tr("ناوەندی گشتی: "))+Math.round(sum/rs.length)+'% · '+rs.length+'</p></body></html>');
+      w2.document.close();setTimeout(()=>{try{w2.focus();w2.print()}catch(_){}},600)};
   });
 }
 function paintTools(){
