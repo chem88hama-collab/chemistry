@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="theme-color" content="#96B482">
+<meta name="theme-color" content="#2C797F">
 <style>
 :root{color-scheme:light;--bg:#f1f4fa;--card:#fff;--ink:#17223f;--main:#333300;--ok:#1d7a3a;--no:#b3261e;--line:#c6cde2}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#10162a;--card:#1a2340;--ink:#e9edfb;--main:#8fa6ff;--ok:#6fd58e;--no:#ff8f86;--line:#36426b}}
@@ -42,7 +42,7 @@ button,input,section{background:rgba(255,255,255,.08);border-color:rgba(255,255,
 }
 .grid small{display:block;font-size:11px;line-height:1.4;opacity:.75}
 :root{color-scheme:light;--bg:#eaf7f1;--card:#fff;--ink:#17223f;--main:#333300;--ok:#1d7a3a;--no:#b3261e;--line:#c6cde2}
-body{background:#96B482}
+body{background:#2C797F}
 button,input,section{background:rgba(255,255,255,.5);border-color:rgba(255,255,255,.85)}
 header{display:flex;align-items:center;gap:8px;margin-bottom:12px}
 .logo{font-size:30px;width:52px;height:52px;display:grid;place-items:center;border-radius:16px;background:#999900}
@@ -120,8 +120,8 @@ html.dk .name b{color:var(--main)}html.dk .name small,html.dk .lg small.tn{color
 html.dk .ok{border-color:var(--ok)}html.dk .no{border-color:var(--no)}
 html.dk input::placeholder,html.dk textarea::placeholder{color:#b9bf94}
 html.dk .grid small{color:var(--ink)}
-html:not(.dk) .name b{color:#1c2810}html:not(.dk) .name small,html:not(.dk) .lg small.tn{color:#1c2810}
-html{background:#96B482}html.dk{background:#222D18}
+html:not(.dk) .name b{color:#fff}html:not(.dk) .name small,html:not(.dk) .lg small.tn{color:#fff}html:not(.dk) #hb button,html:not(.dk) #hb select{color:var(--ink)}html:not(.dk) body>main>p,html:not(.dk) #content>p{color:#fff}
+html{background:#2C797F}html.dk{background:#222D18}
 body{font-weight:600}button,input,select,textarea{font-weight:600}small,.grid small,button small{font-weight:500}
 .ct{width:100%;border-collapse:collapse;margin:6px 0 14px;font-size:14px}.ct th,.ct td{border:1px solid rgba(255,255,255,.22);padding:6px 5px;text-align:center;vertical-align:middle}.ct th{background:rgba(255,255,255,.12)}.ct button{display:block;width:100%;margin:3px 0;padding:6px 4px;font-size:13px}#msg{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:99;background:#1f220e;color:#f4f6d2;padding:12px 20px;border-radius:14px;box-shadow:0 4px 18px #0008;display:none;max-width:88vw;text-align:center}#msg.on{display:block}#msg:empty{display:none!important}.cact{display:flex;gap:4px;margin-top:6px}.cact button{flex:1;margin:0!important;width:auto!important;display:block}.cact button{padding:6px 2px!important;font-size:12px!important;min-width:0}.ct td:nth-child(2){min-width:150px}#tp,#ann{margin-top:10px}#ann{border:1px solid #e6cf55}#ann p{margin:0 0 8px}#tp textarea,#tp input{width:100%;margin:6px 0}#ver{display:block;text-align:center;opacity:.7;margin-top:6px}#omain{max-width:640px;margin:auto}#maker .tools button.on{background:#c8c81c!important;color:#1b1e06!important;box-shadow:inset 0 0 0 2px #fff9,0 0 0 2px #c8c81c}html.dk #maker .tools button.on{background:#b3b31a!important}.ct.cc{width:100%}.ct.cc th:first-child,.ct.cc td:first-child{width:1%;white-space:nowrap;padding:6px 4px;min-width:3ch}.ct.cc th:nth-child(3),.ct.cc td:nth-child(3){width:1%;white-space:nowrap;padding:6px 6px}.ct.cc td:nth-child(2) .cact{justify-content:flex-start}
 #offb{margin:0 0 8px;padding:6px 10px;border-radius:12px;background:#222D18;color:#fff;font-size:13px;text-align:center}
@@ -241,10 +241,10 @@ let tab="mcq", ch=1, part=1, shuffle=false;
 
 const LABS=[{ch:1,p:1,file:"labs/dissolve.html",t:"توانەوەی ئاوێتەکان لە ئاودا",en:"Dissolving compounds in water",d:"ئەنیمەیشنی سێ ڕەهەندی: ئاوێتەی ئایۆنی و گەردیی لە ئاودا دەتوێنەوە یان ناتوێنەوە",den:"3D animation: how ionic and molecular compounds dissolve (or not) in water"}];
 function openLab(L){
-  const ov=el("div","",document.body);ov.style.cssText="position:fixed;inset:0;z-index:99;background:#96B482;display:flex;flex-direction:column";
+  const ov=el("div","",document.body);ov.style.cssText="position:fixed;inset:0;z-index:99;background:#2C797F;display:flex;flex-direction:column";
   const bar=el("div","",ov);bar.style.cssText="display:flex;gap:8px;align-items:center;padding:8px 10px";
   const x=el("button","✕ داخستن",bar,"opt");x.style.cssText="width:auto;margin:0";x.onclick=()=>ov.remove();
-  const tt=el("b",lang==="en"?L.en:L.t,bar);tt.style.cssText="flex:1;text-align:center";
+  const tt=el("b",lang==="en"?L.en:L.t,bar);tt.style.cssText="flex:1;text-align:center;color:#fff";
   const f=document.createElement("iframe");f.setAttribute("sandbox","allow-scripts");f.src=L.file;f.title=L.t;f.style.cssText="flex:1;width:100%;border:0;background:#fff";
   f.onload=()=>{try{f.contentWindow.postMessage({lang:lang==="en"?"en":"ckb"},"*")}catch(e){}};
   ov.append(f);
@@ -1025,7 +1025,7 @@ if(lang!=="ku")applyLang();
 // دارک مۆد
 (function(){
   let dk=false; try{dk=localStorage.getItem("gk-dark")==="1"}catch(e){}
-  const paint=()=>{document.documentElement.classList.toggle("dk",dk);$("dark").textContent=dk?"☀️":"🌙";let m=document.querySelector('meta[name=theme-color]');if(m)m.content=dk?"#222D18":"#96B482"};
+  const paint=()=>{document.documentElement.classList.toggle("dk",dk);$("dark").textContent=dk?"☀️":"🌙";let m=document.querySelector('meta[name=theme-color]');if(m)m.content=dk?"#222D18":"#2C797F"};
   paint();
   $("dark").onclick=()=>{dk=!dk;try{localStorage.setItem("gk-dark",dk?"1":"0")}catch(e){}paint()};
 })();
@@ -1033,7 +1033,7 @@ if(lang!=="ku")applyLang();
 <script>
 // ===== ئامرازە نوێیەکان: پێشکەوتن، نوێکردنەوە، لابران، پشتگیری، ئاگادارکردنەوە، ئەسیلەی ئۆنلاین =====
 (function(){
-const APP_VER="4.6";
+const APP_VER="4.7";
 Object.assign(LT.en,{
 "📈 پێشکەوتنی من":"📈 My progress","🔄 نوێکردنەوەی ئەپ":"🔄 Update app","پێشکەوتنی من":"My progress","وەشان":"Version",
 "وەڵامدراو":"Answered","ڕێژەی ڕاست":"Correct rate","دەفتەری هەڵەکان":"Mistakes notebook","مێژووی خودهەڵسەنگاندن":"Self-test history",
