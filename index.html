@@ -49,10 +49,10 @@ header{display:flex;align-items:center;gap:8px;margin-bottom:12px}
 .name{flex:1;line-height:1.5;font-size:18px;color:var(--main)}
 .name small{display:block;width:fit-content;font-size:12px;padding:0 10px;border-radius:10px;border:1px solid #ffd000;color:var(--ink)}
 header button{width:44px;height:44px;padding:0}
-.name b{display:block;font-size:24px;font-weight:900;white-space:nowrap}
-.name small{border:0;padding:0;font-size:13px}
+.name b{display:block;font-size:25px;font-weight:900;white-space:nowrap}
+.name small{border:0;padding:0;font-size:14px}
 #role{font-size:12px;padding:0 10px;border-radius:12px;border:2px solid #ffd000;white-space:nowrap}
-@media(max-width:380px){.name b{font-size:17px}.logo{display:none}}
+@media(max-width:380px){.name b{font-size:18px}.logo{display:none}}
 img.logo{width:58px;height:58px;border-radius:50%;background:none}
 @media(max-width:380px){img.logo{display:block;width:44px;height:44px}}
 header button#role{width:auto;height:44px;padding:0 12px;font-size:14px;border:1.5px solid #1a7f92;border-radius:16px}
@@ -102,7 +102,7 @@ header{gap:5px;direction:rtl}.name{min-width:0;flex:1}.name b{display:block;line
 header{display:grid!important;grid-template-columns:84px minmax(0,1fr);grid-template-rows:auto auto;column-gap:6px;row-gap:2px;align-items:center}
 header .lg{grid-column:1;grid-row:1/3;width:auto;align-self:start}
 header img.logo{width:78px!important;height:78px!important}
-header .lg small.tn{font-size:14px!important;line-height:1.35;margin-top:3px;font-weight:600}
+header .lg small.tn{font-size:15px!important;line-height:1.35;margin-top:3px;font-weight:600}
 #hb{grid-column:2;grid-row:1;display:flex;gap:6px;justify-content:stretch}
 header .name{grid-column:2;grid-row:2;text-align:center;justify-self:center;width:max-content;max-width:100%}
 header .name b{font-size:33px!important;line-height:1.3;white-space:nowrap!important}
@@ -128,7 +128,6 @@ body{font-weight:600}button,input,select,textarea{font-weight:600}small,.grid sm
 #bakb{margin:0 0 8px;padding:8px 10px;border-radius:12px;background:#8a5a00;color:#fff;font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}#bakb[hidden]{display:none}#bakb span{flex:1;min-width:150px}#bakb button{padding:4px 10px;font-size:13px;border-radius:10px;background:#fff;color:#222}
 #random{display:block;width:calc((100% - 16px)/3);font-size:14px;padding:8px 2px;margin:0 0 16px}
 html:not(.dk) .grid button.on small{color:#e4f4f6}
-html:not(.dk) .name b,html:not(.dk) .name small,html:not(.dk) .lg small.tn{text-shadow:1px 0 #0a3f4d,-1px 0 #0a3f4d,0 1px #0a3f4d,0 -1px #0a3f4d,1px 1px #0a3f4d,-1px -1px #0a3f4d,1px -1px #0a3f4d,-1px 1px #0a3f4d}
 </style>
 </head>
 <body class="lock">
@@ -1036,7 +1035,7 @@ if(lang!=="ku")applyLang();
 <script>
 // ===== ئامرازە نوێیەکان: پێشکەوتن، نوێکردنەوە، لابران، پشتگیری، ئاگادارکردنەوە، ئەسیلەی ئۆنلاین =====
 (function(){
-const APP_VER="6.2";
+const APP_VER="6.3";
 Object.assign(LT.en,{
 "📈 پێشکەوتنی من":"📈 My progress","🔄 نوێکردنەوەی ئەپ":"🔄 Update app","پێشکەوتنی من":"My progress","وەشان":"Version",
 "وەڵامدراو":"Answered","ڕێژەی ڕاست":"Correct rate","دەفتەری هەڵەکان":"Mistakes notebook","مێژووی خودهەڵسەنگاندن":"Self-test history",
