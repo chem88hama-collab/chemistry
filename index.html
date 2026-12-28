@@ -29,7 +29,7 @@ section{background:var(--card);border:1px solid var(--line);border-radius:10px;p
 .sol{border-top:1px dashed var(--line);margin-top:10px;white-space:pre-line}
 /* دیزاینی شووشەیی */
 body{min-height:100vh;background:linear-gradient(180deg,#c9ccf0,#e9ebfa 50%,#f6f7fd) fixed}
-button,input,section{background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.85);border-radius:16px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 4px 14px rgba(51,51,0,.15),inset 0 1px 0 rgba(255,255,255,.7)}
+button,input,section{background:#b8e6ee;border:1.5px solid #1a7f92;border-radius:16px;box-shadow:none}
 button{transition:transform .1s}
 button:active{transform:scale(.96)}
 nav button.on,.grid button.on{background:#156BB0;color:#fff}
@@ -37,13 +37,13 @@ nav button.on,.grid button.on{background:#156BB0;color:#fff}
 .no{border:2px solid var(--no)}
 @media(prefers-color-scheme:dark){
 body{background:linear-gradient(160deg,#1a1b52,#10162a 50%,#423614) fixed}
-button,input,section{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);box-shadow:0 4px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.15)}
+button,input,section{background:#17383C;border-color:#3b7a83;box-shadow:none}
 .ok{border-color:var(--ok)}.no{border-color:var(--no)}
 }
 .grid small{display:block;font-size:11px;line-height:1.4;opacity:.75}
 :root{color-scheme:light;--bg:#eaf7f1;--card:#fff;--ink:#17223f;--main:#333300;--ok:#1d7a3a;--no:#b3261e;--line:#c6cde2}
 body{background:#27B2C4}
-button,input,section{background:rgba(255,255,255,.5);border-color:rgba(255,255,255,.85)}
+button,input,section{background:#b8e6ee;border-color:#1a7f92}
 header{display:flex;align-items:center;gap:8px;margin-bottom:12px}
 .logo{font-size:30px;width:52px;height:52px;display:grid;place-items:center;border-radius:16px;background:#999900}
 .name{flex:1;line-height:1.5;font-size:18px;color:var(--main)}
@@ -55,7 +55,7 @@ header button{width:44px;height:44px;padding:0}
 @media(max-width:380px){.name b{font-size:17px}.logo{display:none}}
 img.logo{width:58px;height:58px;border-radius:50%;background:none}
 @media(max-width:380px){img.logo{display:block;width:44px;height:44px}}
-header button#role{width:auto;height:44px;padding:0 12px;font-size:14px;border:1px solid rgba(255,255,255,.85);border-radius:16px}
+header button#role{width:auto;height:44px;padding:0 12px;font-size:14px;border:1.5px solid #1a7f92;border-radius:16px}
 textarea,select{box-sizing:border-box;width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;margin:4px 0}
 #login input,#admin input{margin:4px 0}
 .tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
@@ -114,7 +114,7 @@ html[dir=ltr] .opt{text-align:left}html[dir=ltr] .sol{text-align:left}
 #hb button#dark{font-size:18px}
 html.dk{--bg:#0E2A2E;--card:#17383C;--ink:#E4F4F6;--main:#8FDBE8;--line:#2C5F66;--ok:#6fd58e;--no:#ff8f86;color-scheme:dark}
 html.dk body{background:#0E2A2E;color:var(--ink)}
-html.dk button,html.dk input,html.dk section,html.dk textarea,html.dk select{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.2);color:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.12)}
+html.dk button,html.dk input,html.dk section,html.dk textarea,html.dk select{background:#17383C;border-color:#3b7a83;color:var(--ink);box-shadow:none}
 html.dk nav button.on,html.dk .grid button.on{background:#2AA3BD;color:#04181d}
 html.dk .name b{color:var(--main)}html.dk .name small,html.dk .lg small.tn{color:var(--ink)}
 html.dk .ok{border-color:var(--ok)}html.dk .no{border-color:var(--no)}
@@ -1035,7 +1035,7 @@ if(lang!=="ku")applyLang();
 <script>
 // ===== ئامرازە نوێیەکان: پێشکەوتن، نوێکردنەوە، لابران، پشتگیری، ئاگادارکردنەوە، ئەسیلەی ئۆنلاین =====
 (function(){
-const APP_VER="5.5";
+const APP_VER="5.6";
 Object.assign(LT.en,{
 "📈 پێشکەوتنی من":"📈 My progress","🔄 نوێکردنەوەی ئەپ":"🔄 Update app","پێشکەوتنی من":"My progress","وەشان":"Version",
 "وەڵامدراو":"Answered","ڕێژەی ڕاست":"Correct rate","دەفتەری هەڵەکان":"Mistakes notebook","مێژووی خودهەڵسەنگاندن":"Self-test history",
