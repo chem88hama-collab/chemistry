@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png?v=9">
 <link rel="apple-touch-icon" href="icon-192.png?v=9">
-<meta name="theme-color" content="#1C8090">
+<meta name="theme-color" content="#28ADCD">
 <style>
 :root{color-scheme:light;--bg:#f1f4fa;--card:#fff;--ink:#17223f;--main:#333300;--ok:#1d7a3a;--no:#b3261e;--line:#c6cde2}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#10162a;--card:#1a2340;--ink:#e9edfb;--main:#8fa6ff;--ok:#6fd58e;--no:#ff8f86;--line:#36426b}}
@@ -1027,7 +1027,7 @@ if(lang!=="ku")applyLang();
 // دارک مۆد
 (function(){
   let dk=false; try{dk=localStorage.getItem("gk-dark")==="1"}catch(e){}
-  const paint=()=>{document.documentElement.classList.toggle("dk",dk);$("dark").textContent=dk?"☀️":"🌙";let m=document.querySelector('meta[name=theme-color]');if(m)m.content=dk?"#0E2A2E":"#1C8090"};
+  const paint=()=>{document.documentElement.classList.toggle("dk",dk);$("dark").textContent=dk?"☀️":"🌙";let m=document.querySelector('meta[name=theme-color]');if(m)m.content=dk?"#0E2A2E":"#28ADCD"};
   paint();
   $("dark").onclick=()=>{dk=!dk;try{localStorage.setItem("gk-dark",dk?"1":"0")}catch(e){}paint()};
 })();
@@ -1035,7 +1035,7 @@ if(lang!=="ku")applyLang();
 <script>
 // ===== ئامرازە نوێیەکان: پێشکەوتن، نوێکردنەوە، لابران، پشتگیری، ئاگادارکردنەوە، ئەسیلەی ئۆنلاین =====
 (function(){
-const APP_VER="6.0";
+const APP_VER="6.1";
 Object.assign(LT.en,{
 "📈 پێشکەوتنی من":"📈 My progress","🔄 نوێکردنەوەی ئەپ":"🔄 Update app","پێشکەوتنی من":"My progress","وەشان":"Version",
 "وەڵامدراو":"Answered","ڕێژەی ڕاست":"Correct rate","دەفتەری هەڵەکان":"Mistakes notebook","مێژووی خودهەڵسەنگاندن":"Self-test history",
