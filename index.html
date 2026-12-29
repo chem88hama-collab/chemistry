@@ -138,6 +138,7 @@ html:not(.dk) button,html:not(.dk) input,html:not(.dk) section,html:not(.dk) tex
 html:not(.dk) .grid button{border-bottom-width:4px}
 html:not(.dk) .grid button,html:not(.dk) #kinds button{border-bottom-color:#ffd000}
 html:not(.dk) header button#role{border:1px solid #000}
+.tg{font-size:10px;font-weight:400;opacity:.85}.lab{border-width:1px!important}
 </style>
 </head>
 <body class="lock">
@@ -429,7 +430,7 @@ function render(){
   list.forEach((item0,n)=>{
     const item=V(item0,item0.en);
     const card=el("section","",box);
-    el("p",(n+1)+". "+item.q,card);
+    {const p=el("p","",card);((n+1)+". "+item.q).split(/(\[[^\]]*\])/).forEach(seg=>{if(!seg)return;if(/^\[.*\]$/.test(seg)){const sp=document.createElement("span");sp.className="tg";sp.textContent=seg;p.appendChild(sp)}else p.appendChild(document.createTextNode(seg))})}
     const sol=document.createElement("div");
     sol.className="sol"; sol.hidden=true;
     const ans=(item.o&&item.o.length&&item.c!=null)?"✔ "+"ABCDEFGH"[item.c]+") "+item.o[item.c]+"\n":"";
@@ -1054,7 +1055,7 @@ if(lang!=="ku")applyLang();
 <script>
 // ===== ئامرازە نوێیەکان: پێشکەوتن، نوێکردنەوە، لابران، پشتگیری، ئاگادارکردنەوە، ئەسیلەی ئۆنلاین =====
 (function(){
-const APP_VER="8.3";
+const APP_VER="8.4";
 Object.assign(LT.en,{
 "📈 پێشکەوتنی من":"📈 My progress","🔄 نوێکردنەوەی ئەپ":"🔄 Update app","پێشکەوتنی من":"My progress","وەشان":"Version",
 "وەڵامدراو":"Answered","ڕێژەی ڕاست":"Correct rate","دەفتەری هەڵەکان":"Mistakes notebook","مێژووی خودهەڵسەنگاندن":"Self-test history",
