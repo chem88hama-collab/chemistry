@@ -151,7 +151,7 @@ html:not(.dk) .grid button.on small{color:#e4f4f6}
 <button class="opt" id="mFont">🔠 قەبارەی نووسین</button>
 <button class="opt" id="mUpd">🔄 نوێکردنەوەی ئەپ</button>
 <button class="opt" id="mOnl" hidden>📝 ئەسیلەی ئۆنلاین</button>
-<button class="opt" id="mAnn" hidden>📣 ئاگادارکردنەوە بۆ هەمووان</button>
+<button class="opt" id="mAnn" hidden>📣 ئاگادارکردنەوە (خوێندکار / مامۆستا)</button>
 <button class="opt" id="mStat" hidden>📊 ئامار</button>
 <button class="opt" id="mBulk" hidden>📋 زیادکردنی پرسیار بە کۆمەڵ</button>
 <button class="opt" id="mTrash" hidden>🗑 لابران</button>
@@ -1035,7 +1035,7 @@ if(lang!=="ku")applyLang();
 <script>
 // ===== ئامرازە نوێیەکان: پێشکەوتن، نوێکردنەوە، لابران، پشتگیری، ئاگادارکردنەوە، ئەسیلەی ئۆنلاین =====
 (function(){
-const APP_VER="6.3";
+const APP_VER="6.4";
 Object.assign(LT.en,{
 "📈 پێشکەوتنی من":"📈 My progress","🔄 نوێکردنەوەی ئەپ":"🔄 Update app","پێشکەوتنی من":"My progress","وەشان":"Version",
 "وەڵامدراو":"Answered","ڕێژەی ڕاست":"Correct rate","دەفتەری هەڵەکان":"Mistakes notebook","مێژووی خودهەڵسەنگاندن":"Self-test history",
@@ -1155,9 +1155,11 @@ $("mImp").onclick=()=>openPanel("هێنان لە فایل",b=>{
 });
 
 // ---- ئاگادارکردنەوەی گشتی
+const annFor=a=>{const au=a.aud||["student","teacher"];return me.role==="admin"||au.includes(me.role==="teacher"?"teacher":"student")};
+const annLbl=a=>{const au=a.aud||["student","teacher"];return au.length>1?"👥 خوێندکار + مامۆستا":au[0]==="teacher"?"👩‍🏫 مامۆستا":"🎓 خوێندکار"};
 async function loadAnn(){
   try{
-    const r=await api("/rest/v1/announcements?select=*&order=id.desc&limit=1");const a=r&&r[0];
+    const rs=await api("/rest/v1/announcements?select=*&order=id.desc&limit=20");const a=(rs||[]).find(annFor);
     let seen=0;try{seen=+localStorage.getItem("gk-ann")||0}catch(e){}
     if(a&&a.id>seen){
       ann.innerHTML="";const p=el("p","",ann);p.textContent=a.text;p.dir="auto";p.style.whiteSpace="pre-line";
@@ -1168,14 +1170,21 @@ async function loadAnn(){
 }
 $("mAnn").onclick=()=>openPanel("ئاگادارکردنەوە بۆ هەمووان",b=>{
   const t=el("textarea","",b);t.rows=4;t.placeholder=tr("نامەکە بنووسە...");t.dir="auto";
-  el("button","ناردن بۆ هەمووان",b,"opt").onclick=async()=>{
+  el("p","بۆ کێ بنێردرێت؟ (دەتوانیت هەردووکیان هەڵبژێریت)",b).style.cssText="margin:8px 0 4px;font-weight:700";
+  const sel={student:true,teacher:true},row=el("div","",b);row.style.cssText="display:flex;gap:8px;margin-bottom:8px";
+  [["student","🎓 خوێندکار"],["teacher","👩‍🏫 مامۆستا"]].forEach(([k,l])=>{
+    const c=el("button",l,row,"opt");c.style.cssText="flex:1;margin:0";c.classList.add("on");
+    c.onclick=()=>{sel[k]=!sel[k];c.classList.toggle("on",sel[k])};
+  });
+  el("button","ناردن",b,"opt").onclick=async()=>{
     const v=t.value.trim();if(!v)return say("نامەکە بنووسە");
-    try{await api("/rest/v1/announcements","POST",{text:v},"return=minimal");t.value="";say("نێردرا ✅");$("mAnn").onclick();loadAnn()}catch(e){say("هەڵە: "+e.message)}
+    const aud=["student","teacher"].filter(k=>sel[k]);if(!aud.length)return say("لانیکەم یەکێک هەڵبژێرە");
+    try{await api("/rest/v1/announcements","POST",{text:v,aud},"return=minimal");t.value="";say("نێردرا ✅");$("mAnn").onclick();loadAnn()}catch(e){say("هەڵە: "+e.message)}
   };
   const box=el("div","",b);
   api("/rest/v1/announcements?select=*&order=id.desc&limit=10").then(rs=>rs.forEach(a=>{
     const c=el("section","",box);const p=el("p","",c);p.textContent=a.text;p.dir="auto";p.style.whiteSpace="pre-line";
-    el("small",fmt(a.created_at),c).style.display="block";
+    el("small",annLbl(a)+" · "+fmt(a.created_at),c).style.display="block";
     const d=el("button","سڕینەوە",c);two(d,"",async()=>{try{await api("/rest/v1/announcements?id=eq."+a.id,"DELETE");$("mAnn").onclick()}catch(e){say("هەڵە: "+e.message)}});
   })).catch(()=>{});
 });
@@ -1481,6 +1490,7 @@ function bakCheck(){
   el("button","دواتر",bakB).onclick=()=>{try{localStorage.setItem("gk-bakx",String(Date.now()))}catch(e){}bakB.hidden=true};
 }
 window.onMe=()=>{bakCheck();const id=(me.code||"")+"|"+(me.role||"");if(me.role&&me.role!=="admin"&&pulled!==id){pulled=id;pullP()}};
+{const om=window.onMe;window.onMe=function(){if(om)om();loadAnn()}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")pushP()});
 addEventListener("online",()=>{pulled="";refreshMe().then(load)});
 addEventListener("offline",()=>offBar(true));
