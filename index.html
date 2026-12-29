@@ -134,6 +134,10 @@ html.dk .grid button{border-bottom:4px solid #ffd000!important}
 #kinds button{font-size:16.5px}.grid button{padding:2px 2px!important;line-height:1.2}.grid small{line-height:1.2!important}#views button{padding:4px 2px!important;line-height:1.2}#random{padding:4px 2px!important;line-height:1.2}
 #views button,#random{padding:9px 2px!important}#chapters button{padding:6px 2px!important}#chapters button,#parts button{border-bottom-width:3px!important}
 #parts button,#cats button{border-bottom-width:2px!important}
+html:not(.dk) button,html:not(.dk) input,html:not(.dk) section,html:not(.dk) textarea{border-color:#000;border-width:1px}
+html:not(.dk) .grid button{border-bottom-width:4px}
+html:not(.dk) .grid button,html:not(.dk) #kinds button{border-bottom-color:#ffd000}
+html:not(.dk) header button#role{border:1px solid #000}
 </style>
 </head>
 <body class="lock">
@@ -1050,7 +1054,7 @@ if(lang!=="ku")applyLang();
 <script>
 // ===== ئامرازە نوێیەکان: پێشکەوتن، نوێکردنەوە، لابران، پشتگیری، ئاگادارکردنەوە، ئەسیلەی ئۆنلاین =====
 (function(){
-const APP_VER="8.1";
+const APP_VER="8.2";
 Object.assign(LT.en,{
 "📈 پێشکەوتنی من":"📈 My progress","🔄 نوێکردنەوەی ئەپ":"🔄 Update app","پێشکەوتنی من":"My progress","وەشان":"Version",
 "وەڵامدراو":"Answered","ڕێژەی ڕاست":"Correct rate","دەفتەری هەڵەکان":"Mistakes notebook","مێژووی خودهەڵسەنگاندن":"Self-test history",
