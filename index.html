@@ -113,8 +113,8 @@ header .name small{font-size:19px!important;display:block!important;width:100%!i
 html[dir=ltr] .opt{text-align:left}html[dir=ltr] .sol{text-align:left}
 
 #hb button#dark{font-size:18px}
-html.dk{--bg:#002633;--card:#0A3A48;--ink:#E4F4F6;--main:#8FDBE8;--line:#1E5566;--ok:#6fd58e;--no:#ff8f86;color-scheme:dark}
-html.dk body{background:#002633;color:var(--ink)}
+html.dk{--bg:#001d26;--card:#0A3A48;--ink:#E4F4F6;--main:#8FDBE8;--line:#1E5566;--ok:#6fd58e;--no:#ff8f86;color-scheme:dark}
+html.dk body{background:#001d26;color:var(--ink)}
 html.dk button,html.dk input,html.dk section,html.dk textarea,html.dk select{background:#0A3A48;border-color:#2F7283;color:var(--ink);box-shadow:none}
 html.dk nav button.on,html.dk .grid button.on{background:#2AA3BD;color:#04181d}
 html.dk .name b{color:var(--main)}html.dk .name small,html.dk .lg small.tn{color:var(--ink)}
@@ -122,10 +122,10 @@ html.dk .ok{border-color:var(--ok)}html.dk .no{border-color:var(--no)}
 html.dk input::placeholder,html.dk textarea::placeholder{color:#9CC3C8}
 html.dk .grid small{color:var(--ink)}html.dk .grid button.on small{color:#04181d}
 html:not(.dk) .name b{color:#fff}html:not(.dk) .name small,html:not(.dk) .lg small.tn{color:#fff}html:not(.dk) #hb button,html:not(.dk) #hb select{color:var(--ink)}html:not(.dk) body>main>p,html:not(.dk) #content>p{color:#fff}
-html{background:#005a73}html.dk{background:#002633}
+html{background:#005a73}html.dk{background:#001d26}
 body{font-weight:600}button,input,select,textarea{font-weight:600}small,.grid small,button small{font-weight:500}
 .ct{width:100%;border-collapse:collapse;margin:6px 0 14px;font-size:14px}.ct th,.ct td{border:1px solid rgba(255,255,255,.22);padding:6px 5px;text-align:center;vertical-align:middle}.ct th{background:rgba(255,255,255,.12)}.ct button{display:block;width:100%;margin:3px 0;padding:6px 4px;font-size:13px}#msg{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:99;background:#1f220e;color:#f4f6d2;padding:12px 20px;border-radius:14px;box-shadow:0 4px 18px #0008;display:none;max-width:88vw;text-align:center}#msg.on{display:block}#msg:empty{display:none!important}.cact{display:flex;gap:4px;margin-top:6px}.cact button{flex:1;margin:0!important;width:auto!important;display:block}.cact button{padding:6px 2px!important;font-size:12px!important;min-width:0}.ct td:nth-child(2){min-width:150px}#tp,#ann{margin-top:10px}#ann{border:1px solid #e6cf55}#ann p{margin:0 0 8px}#tp textarea,#tp input{width:100%;margin:6px 0}#ver{display:block;text-align:center;opacity:.7;margin-top:6px}#omain{max-width:640px;margin:auto}#maker .tools button.on{background:#c8c81c!important;color:#1b1e06!important;box-shadow:inset 0 0 0 2px #fff9,0 0 0 2px #c8c81c}html.dk #maker .tools button.on{background:#b3b31a!important}.ct.cc{width:100%}.ct.cc th:first-child,.ct.cc td:first-child{width:1%;white-space:nowrap;padding:6px 4px;min-width:3ch}.ct.cc th:nth-child(3),.ct.cc td:nth-child(3){width:1%;white-space:nowrap;padding:6px 6px}.ct.cc td:nth-child(2) .cact{justify-content:flex-start}
-#offb{margin:0 0 8px;padding:6px 10px;border-radius:12px;background:#002633;color:#fff;font-size:13px;text-align:center}
+#offb{margin:0 0 8px;padding:6px 10px;border-radius:12px;background:#001d26;color:#fff;font-size:13px;text-align:center}
 #bakb{margin:0 0 8px;padding:8px 10px;border-radius:12px;background:#8a5a00;color:#fff;font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}#bakb[hidden]{display:none}#bakb span{flex:1;min-width:150px}#bakb button{padding:4px 10px;font-size:13px;border-radius:10px;background:#fff;color:#222}
 #random{display:block;width:calc((100% - 16px)/3);font-size:14px;padding:8px 2px;margin:0 0 16px}
 html:not(.dk) .grid button.on small{color:#e4f4f6}
@@ -1039,7 +1039,7 @@ if(lang!=="ku")applyLang();
 // دارک مۆد
 (function(){
   let dk=false; try{dk=localStorage.getItem("gk-dark")==="1"}catch(e){}
-  const paint=()=>{document.documentElement.classList.toggle("dk",dk);$("dark").textContent=dk?"☀️":"🌙";let m=document.querySelector('meta[name=theme-color]');if(m)m.content=dk?"#002633":"#005a73"};
+  const paint=()=>{document.documentElement.classList.toggle("dk",dk);$("dark").textContent=dk?"☀️":"🌙";let m=document.querySelector('meta[name=theme-color]');if(m)m.content=dk?"#001d26":"#005a73"};
   paint();
   $("dark").onclick=()=>{dk=!dk;try{localStorage.setItem("gk-dark",dk?"1":"0")}catch(e){}paint()};
 })();
@@ -1047,7 +1047,7 @@ if(lang!=="ku")applyLang();
 <script>
 // ===== ئامرازە نوێیەکان: پێشکەوتن، نوێکردنەوە، لابران، پشتگیری، ئاگادارکردنەوە، ئەسیلەی ئۆنلاین =====
 (function(){
-const APP_VER="7.5";
+const APP_VER="7.6";
 Object.assign(LT.en,{
 "📈 پێشکەوتنی من":"📈 My progress","🔄 نوێکردنەوەی ئەپ":"🔄 Update app","پێشکەوتنی من":"My progress","وەشان":"Version",
 "وەڵامدراو":"Answered","ڕێژەی ڕاست":"Correct rate","دەفتەری هەڵەکان":"Mistakes notebook","مێژووی خودهەڵسەنگاندن":"Self-test history",
