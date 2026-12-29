@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png?v=9">
 <link rel="apple-touch-icon" href="icon-192.png?v=9">
-<meta name="theme-color" content="#28ADCD">
+<meta name="theme-color" content="#005a73">
 <style>
 :root{color-scheme:light;--bg:#f1f4fa;--card:#fff;--ink:#17223f;--main:#333300;--ok:#1d7a3a;--no:#b3261e;--line:#c6cde2}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#10162a;--card:#1a2340;--ink:#e9edfb;--main:#8fa6ff;--ok:#6fd58e;--no:#ff8f86;--line:#36426b}}
@@ -130,6 +130,7 @@ body{font-weight:600}button,input,select,textarea{font-weight:600}small,.grid sm
 #random{display:block;width:calc((100% - 16px)/3);font-size:14px;padding:8px 2px;margin:0 0 16px}
 html:not(.dk) .grid button.on small{color:#e4f4f6}
 .qo{position:relative;font-size:14px;line-height:1.35;padding:5px 10px;padding-inline-start:38px;min-height:0}.qo .lab{position:absolute;inset-inline-start:9px;top:50%;transform:translateY(-50%);margin:0;width:20px;line-height:20px;font-size:11px;flex:none}html[dir=ltr] .qo{text-align:left}
+html.dk nav button,html.dk #random{border-bottom:4px solid #ffd000!important}
 </style>
 </head>
 <body class="lock">
@@ -1038,7 +1039,7 @@ if(lang!=="ku")applyLang();
 // دارک مۆد
 (function(){
   let dk=false; try{dk=localStorage.getItem("gk-dark")==="1"}catch(e){}
-  const paint=()=>{document.documentElement.classList.toggle("dk",dk);$("dark").textContent=dk?"☀️":"🌙";let m=document.querySelector('meta[name=theme-color]');if(m)m.content=dk?"#002633":"#28ADCD"};
+  const paint=()=>{document.documentElement.classList.toggle("dk",dk);$("dark").textContent=dk?"☀️":"🌙";let m=document.querySelector('meta[name=theme-color]');if(m)m.content=dk?"#002633":"#005a73"};
   paint();
   $("dark").onclick=()=>{dk=!dk;try{localStorage.setItem("gk-dark",dk?"1":"0")}catch(e){}paint()};
 })();
@@ -1046,7 +1047,7 @@ if(lang!=="ku")applyLang();
 <script>
 // ===== ئامرازە نوێیەکان: پێشکەوتن، نوێکردنەوە، لابران، پشتگیری، ئاگادارکردنەوە، ئەسیلەی ئۆنلاین =====
 (function(){
-const APP_VER="7.3";
+const APP_VER="7.4";
 Object.assign(LT.en,{
 "📈 پێشکەوتنی من":"📈 My progress","🔄 نوێکردنەوەی ئەپ":"🔄 Update app","پێشکەوتنی من":"My progress","وەشان":"Version",
 "وەڵامدراو":"Answered","ڕێژەی ڕاست":"Correct rate","دەفتەری هەڵەکان":"Mistakes notebook","مێژووی خودهەڵسەنگاندن":"Self-test history",
