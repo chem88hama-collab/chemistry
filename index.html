@@ -129,7 +129,7 @@ body{font-weight:600}button,input,select,textarea{font-weight:600}small,.grid sm
 #bakb{margin:0 0 8px;padding:8px 10px;border-radius:12px;background:#8a5a00;color:#fff;font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}#bakb[hidden]{display:none}#bakb span{flex:1;min-width:150px}#bakb button{padding:4px 10px;font-size:13px;border-radius:10px;background:#fff;color:#222}
 #random{display:block;width:calc((100% - 16px)/3);font-size:14px;padding:8px 2px;margin:0 0 16px}
 html:not(.dk) .grid button.on small{color:#e4f4f6}
-.qo{position:relative;font-size:14px;line-height:1.35;padding:5px 38px;min-height:0}.qo .lab{position:absolute;inset-inline-start:9px;top:50%;transform:translateY(-50%);margin:0;width:20px;line-height:20px;font-size:11px;flex:none}html[dir=ltr] .qo{text-align:left}
+.qo{position:relative;font-size:14px;line-height:1.35;padding:5px 10px;padding-inline-start:38px;min-height:0}.qo .lab{position:absolute;inset-inline-start:9px;top:50%;transform:translateY(-50%);margin:0;width:20px;line-height:20px;font-size:11px;flex:none}html[dir=ltr] .qo{text-align:left}
 </style>
 </head>
 <body class="lock">
@@ -778,7 +778,7 @@ const bkSet=a=>{try{localStorage.setItem("mk-basket",JSON.stringify(a))}catch(e)
 window.basketBtn=(card,item)=>{
   if(!(me.role==="admin"||me.role==="teacher"))return;
   const b=el("button","",card,"rep");
-  const paint=()=>{b.textContent=bk().includes(item.q)?"✓ لە لیستی تاقیکردنەوەدایە":"➕ زیادکردن بۆ لیستی تاقیکردنەوە"};
+  const paint=()=>{b.textContent=tr(bk().includes(item.q)?"✓ لە لیستی تاقیکردنەوەدایە":"➕ زیادکردن بۆ لیستی تاقیکردنەوە")};
   paint(); b.onclick=()=>{let a=bk();a=a.includes(item.q)?a.filter(x=>x!==item.q):a.concat(item.q);bkSet(a);paint()};
 };
 data.solve=[]; data.quiz=[]; (async()=>{await refreshMe();await load()})();
@@ -1046,7 +1046,7 @@ if(lang!=="ku")applyLang();
 <script>
 // ===== ئامرازە نوێیەکان: پێشکەوتن، نوێکردنەوە، لابران، پشتگیری، ئاگادارکردنەوە، ئەسیلەی ئۆنلاین =====
 (function(){
-const APP_VER="6.8";
+const APP_VER="6.9";
 Object.assign(LT.en,{
 "📈 پێشکەوتنی من":"📈 My progress","🔄 نوێکردنەوەی ئەپ":"🔄 Update app","پێشکەوتنی من":"My progress","وەشان":"Version",
 "وەڵامدراو":"Answered","ڕێژەی ڕاست":"Correct rate","دەفتەری هەڵەکان":"Mistakes notebook","مێژووی خودهەڵسەنگاندن":"Self-test history",
@@ -1062,7 +1062,7 @@ Object.assign(LT.en,{
 "نەنێردرا. ئینتەرنێتەکەت بپشکنە و دووبارە «ناردن» بکە.":"Not sent. Check your internet and tap “Submit” again.","ناوی تەواوت بنووسە":"Write your full name",
 "کۆدەکە لێرە بنووسە":"Type the code here","وێنەی مامۆستا":"Teacher photo","زمان":"Language","ئاگادارکردنەوە":"Notifications","هەڵبژاردەکان":"Menu",
 "📴 ئینتەرنێتت نییە — ئەو پرسیارانە پیشان دەدرێن کە لەسەر ئامێرەکەت هەڵگیراون.":"📴 No internet — showing the questions saved on your device.",
-"شێوەی وزە":"Energy diagram","خولەک":"min"
+"✓ لە لیستی تاقیکردنەوەدایە":"✓ In the exam list","➕ زیادکردن بۆ لیستی تاقیکردنەوە":"➕ Add to exam list","شێوەی وزە":"Energy diagram","خولەک":"min"
 });
 LP.push([/^دەفتەری هەڵەکان \((\d+)\)$/,{en:"Mistakes notebook ($1)"}],[/^(\d+) خولەک$/,{en:"$1 min"}],[/^(\d+) پرسیار · (\d+) خولەک$/,{en:"$1 questions · $2 min"}],[/^🔥 (\d+) (.*)$/,{en:"🔥 $1 $2"}]);
 const tp=document.createElement("section");tp.id="tp";tp.hidden=true;$("menu").after(tp);
