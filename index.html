@@ -140,7 +140,7 @@ html:not(.dk) .grid button,html:not(.dk) #kinds button{border-bottom-color:#ffd0
 html:not(.dk) header button#role{border:1px solid transparent}
 .tg{font-size:10px;font-weight:400;opacity:.85}.lab{border-width:1px!important}
 .resume{display:block;width:100%;margin:0 0 12px;padding:10px 8px;font-weight:700}.bd{font-size:13px}
-#views #random{flex:0 0 48px;width:48px;margin:0;font-size:18px}#views button{border-bottom-width:3px!important}html:not(.dk) #views button,html:not(.dk) #views #random{border-bottom-color:#ffd000}html.dk #views button{border-bottom:3px solid #ffd000!important}#views button{font-size:13px}#views #random{font-size:18px}.ct.cc th,.ct.cc td{border-color:#1A6988}html.dk .ct.cc th,html.dk .ct.cc td{border-color:#001d26}</style>
+#views #random{flex:0 0 48px;width:48px;margin:0;font-size:18px}#views button{border-bottom-width:3px!important}html:not(.dk) #views button,html:not(.dk) #views #random{border-bottom-color:#ffd000}html.dk #views button{border-bottom:3px solid #ffd000!important}#views button{font-size:13px}#views #random{font-size:18px}.ct.cc th,.ct.cc td{border-color:#1A6988}html.dk .ct.cc th,html.dk .ct.cc td{border-color:#001d26}#mOnl{display:none!important}</style>
 </head>
 <body class="lock">
 <div id="offb" hidden>📴 ئینتەرنێتت نییە — ئەو پرسیارانە پیشان دەدرێن کە لەسەر ئامێرەکەت هەڵگیراون.</div>
@@ -804,9 +804,10 @@ data.solve=[]; data.quiz=[]; (async()=>{await refreshMe();await load()})();
 const MK_TYPES={
  "20h":{name:"٢٠ نمرە — نیوەی هەڵبژاردن و نیوەی شیکاری",total:20,mcq:10,solve:10},
  "60h":{name:"٦٠ نمرە — نیوەی هەڵبژاردن و نیوەی شیکاری",total:60,mcq:30,solve:30},
- "20m":{name:"٢٠ نمرە — هەمووی هەڵبژاردن",total:20,mcq:20,solve:0}
+ "20m":{name:"هەڵبژاردن (ژمارە و نمرە خۆت دیاری دەکەیت)",total:20,mcq:20,solve:0}
 };
-const mk={type:"20h",kind:"mcq",ch:0,p:0,word:"",mm:1,sel:[],info:{dir:"پەروەردەی دەربەندیخان",school:"ئامادەیی (دەربەندیخان)ی تێکەڵ",year:"ساڵی خوێندنی ٢٠٢٦ — ٢٠٢٧",title:"تاقیکردنەوەی ٢٠٪ وەرزی یەکەم",grade:"کیمیای پۆلی دوانزەیەم",date:"",ver:"A",font:"Noto Naskh Arabic",weight:"600",size:"14"},key:true,open:false,g:{mcq:[1],solve:[1]},cur:{mcq:1,solve:1}};
+const mk={tot:20,cnt:20,type:"20h",kind:"mcq",ch:0,p:0,word:"",mm:1,sel:[],info:{dir:"پەروەردەی دەربەندیخان",school:"ئامادەیی (دەربەندیخان)ی تێکەڵ",year:"ساڵی خوێندنی ٢٠٢٦ — ٢٠٢٧",title:"تاقیکردنەوەی ٢٠٪ وەرزی یەکەم",grade:"کیمیای پۆلی دوانزەیەم",date:"",ver:"A",font:"Noto Naskh Arabic",weight:"600",size:"14"},key:true,open:false,g:{mcq:[1],solve:[1]},cur:{mcq:1,solve:1}};
+const mkT=()=>mk.type==="20m"?Object.assign({},MK_TYPES["20m"],{total:mk.tot,mcq:mk.tot}):MK_TYPES[mk.type];
 const gnum=(k,g)=>(k==="mcq"?0:mk.g.mcq.length)+mk.g[k].indexOf(g)+1;
 try{Object.assign(mk.info,JSON.parse(localStorage.getItem("mk-info"))||{})}catch(e){}
 if(!mk.info.date){const d=new Date();mk.info.date=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -841,12 +842,19 @@ function field(parent,label,key,ph,type){
 }
 function drawMaker(){
   const box=$("maker"); box.innerHTML="";
-  const T=MK_TYPES[mk.type];
+  const T=mkT();
   el("b","دروستکردنی تاقیکردنەوە",box);
+  el("button","📝 ئەسیلەی ئۆنلاین",box).onclick=()=>$("mOnl").onclick();
   const ts=document.createElement("select");
   for(const k in MK_TYPES){const o=el("option",MK_TYPES[k].name,ts);o.value=k;if(k===mk.type)o.selected=true}
   ts.onchange=()=>{mk.type=ts.value;if(!MK_TYPES[mk.type].solve){mk.sel=mk.sel.filter(s=>s.k==="mcq");mk.kind="mcq"}drawMaker()};
   box.append(ts);
+  if(mk.type==="20m"){
+    const wr=el("div","",box,"tools");
+    const mkNum=(lbl,key,min)=>{const l=el("label",lbl+" ",wr);const i=document.createElement("input");i.type="number";i.min=String(min);i.step="1";i.value=mk[key];i.style.width="90px";i.onchange=()=>{mk[key]=Math.max(min,Math.round(+i.value)||min);mk.mm=Math.round(100*mk.tot/mk.cnt)/100;drawMaker()};l.append(i)};
+    mkNum("ژمارەی پرسیارەکان","cnt",1);mkNum("کۆی نمرە","tot",1);
+    el("small","نمرەی هەر پرسیارێک: "+mk.mm+" (دەتوانرێت بۆ هەر پرسیارێک بگۆڕدرێت)",box);
+  }
   const info=el("details","",box); info.open=true; el("summary","زانیاری سەری تاقیکردنەوە (پەروەردە، قوتابخانە، بەروار...)",info);
   field(info,"پەروەردە","dir"); field(info,"قوتابخانە","school"); field(info,"ساڵی خوێندن","year"); field(info,"ناوی تاقیکردنەوە","title"); field(info,"بابەت و پۆل","grade");
   field(info,"بەرواری تاقیکردنەوە","date","","date"); field(info,"گرووپی پرسیار (A، B...)","ver");
@@ -859,6 +867,7 @@ function drawMaker(){
   // ژمارەکان
   const a=mkSum("mcq"),b=mkSum("solve");
   const stat=el("p","",box);stat.textContent=tr("هەڵبژاردن")+": "+a+" / "+T.mcq+" "+tr("نمرە")+(T.solve?" · "+tr("شیکاری")+": "+b+" / "+T.solve+" "+tr("نمرە"):"")+" · "+tr("کۆ")+": "+(a+b)+" / "+T.total;
+  if(mk.type==="20m")stat.textContent+=" · "+tr("پرسیار")+": "+mk.sel.filter(s=>s.k==="mcq").length+" / "+mk.cnt;
   const empt=[];["mcq","solve"].forEach(k=>{if(k==="solve"&&!T.solve)return;mk.g[k].forEach(g=>{if(!mk.sel.some(s=>s.k===k&&s.g===g))empt.push(lang==="en"?"Q"+gnum(k,g):glabel(k,g))})});
   if(empt.length)stat.textContent+=" · ⚠ "+tr("بەتاڵ")+": "+empt.join(", ");
   stat.className=(a+b===T.total&&!empt.length)?"mkok":"mkwarn"; stat.dir="auto";
@@ -898,7 +907,7 @@ function drawMaker(){
   el("button","🎲 پڕکردنەوەی ماوە بە هەڕەمەکی ("+(mk.kind==="mcq"?"هەڵبژاردن":"شیکاری")+")",box,"opt").onclick=()=>{
     const pool=mix(mkPool(mk.kind).filter(x=>!mk.sel.some(s=>s.q===x)));
     if(mk.kind==="mcq"){
-      while(pool.length&&mkSum("mcq")<T.mcq)mk.sel.push({k:"mcq",q:pool.pop(),m:mk.mm,g:mk.cur.mcq});
+      while(pool.length&&mkSum("mcq")<T.mcq&&(mk.type!=="20m"||mk.sel.filter(s=>s.k==="mcq").length<mk.cnt))mk.sel.push({k:"mcq",q:pool.pop(),m:mk.mm,g:mk.cur.mcq});
     }else{
       while(pool.length&&mkSum("solve")<T.solve)mk.sel.push({k:"solve",q:pool.pop(),m:Math.min(5,T.solve-mkSum("solve")),g:mk.cur.solve});
     }
@@ -935,7 +944,7 @@ function drawMaker(){
   el("button","🗑 پاککردنەوەی هەموو هەڵبژاردنەکان",box,"opt").onclick=()=>{mk.sel=[];drawMaker()};
 }
 function paper(){
-  const T=MK_TYPES[mk.type], I=mk.info;
+  const T=mkT(), I=mk.info;
   const M=mk.sel.filter(s=>s.k==="mcq"), S=mk.sel.filter(s=>s.k==="solve");
   const L=["أ","ب","ج","د","هـ","و","ز","ح"], txt=t=>esc(ltr(clean(t))).replace(/\n/g,"<br>");
   let n=0, h="";
@@ -1063,7 +1072,7 @@ if(lang!=="ku")applyLang();
 <script>
 // ===== ئامرازە نوێیەکان: پێشکەوتن، نوێکردنەوە، لابران، پشتگیری، ئاگادارکردنەوە، ئەسیلەی ئۆنلاین =====
 (function(){
-const APP_VER="9.2";
+const APP_VER="9.3";
 Object.assign(LT.en,{
 "📈 پێشکەوتنی من":"📈 My progress","🔄 نوێکردنەوەی ئەپ":"🔄 Update app","پێشکەوتنی من":"My progress","وەشان":"Version",
 "وەڵامدراو":"Answered","ڕێژەی ڕاست":"Correct rate","دەفتەری هەڵەکان":"Mistakes notebook","مێژووی خودهەڵسەنگاندن":"Self-test history",
