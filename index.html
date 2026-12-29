@@ -139,6 +139,7 @@ html:not(.dk) .grid button{border-bottom-width:4px}
 html:not(.dk) .grid button,html:not(.dk) #kinds button{border-bottom-color:#ffd000}
 html:not(.dk) header button#role{border:1px solid #000}
 .tg{font-size:10px;font-weight:400;opacity:.85}.lab{border-width:1px!important}
+.resume{display:block;width:100%;margin:0 0 12px;padding:10px 8px;font-weight:700}.bd{font-size:13px}
 </style>
 </head>
 <body class="lock">
@@ -427,24 +428,26 @@ function render(){
   if(!list.length)el("p","هێشتا پرسیار لێرە نییە.",box);
   let done=0, score=0;
   const result=document.createElement("h2");
+  const cards=[];
   list.forEach((item0,n)=>{
     const item=V(item0,item0.en);
     const card=el("section","",box);
-    {const p=el("p","",card);((n+1)+". "+item.q).split(/(\[[^\]]*\])/).forEach(seg=>{if(!seg)return;if(/^\[.*\]$/.test(seg)){const sp=document.createElement("span");sp.className="tg";sp.textContent=seg;p.appendChild(sp)}else p.appendChild(document.createTextNode(seg))})}
+    const pq=el("p","",card);const bd=document.createElement("span");bd.className="bd";pq.appendChild(bd);const stOf=()=>window.pDone?pDone(item0):0;const setBd=()=>{const st=stOf();bd.textContent=st===1?"✅ ":st===2?"❌ ":st===3?"👁 ":""};setBd();cards.push({card,st:stOf});
+    {const p=pq;((n+1)+". "+item.q).split(/(\[[^\]]*\])/).forEach(seg=>{if(!seg)return;if(/^\[.*\]$/.test(seg)){const sp=document.createElement("span");sp.className="tg";sp.textContent=seg;p.appendChild(sp)}else p.appendChild(document.createTextNode(seg))})}
     const sol=document.createElement("div");
     sol.className="sol"; sol.hidden=true;
     const ans=(item.o&&item.o.length&&item.c!=null)?"✔ "+"ABCDEFGH"[item.c]+") "+item.o[item.c]+"\n":"";
     sol.textContent=ans+(item.s||tr("شیکار هێشتا نەنووسراوە."));
     const show=document.createElement("button");
     show.textContent=tr("شیکار");
-    show.onclick=()=>sol.hidden=!sol.hidden;
+    show.onclick=()=>{sol.hidden=!sol.hidden;if(!sol.hidden&&!(item.o&&item.o.length)&&window.pSeen){pSeen(item0);setBd()}};
     const buttons=(item.o||[]).map((o,i)=>{
       const b=optBtn(card,i,o);
       b.onclick=()=>{
         buttons.forEach(x=>x.disabled=true);
         buttons[item.c].classList.add("ok");
         if(i!==item.c)b.classList.add("no"); else score++;
-        done++; window.track&&track(item0,i===item.c);
+        done++; window.track&&track(item0,i===item.c);setBd();
         if(tab==="quiz"){
           sol.hidden=false;
           if(done===list.length){result.textContent=tr("نمرەکەت: "+score+" لە "+list.length);window.trackQuiz&&trackQuiz(score,list.length)}
@@ -462,6 +465,11 @@ function render(){
     if(window.basketBtn)basketBtn(card,item0);
     if(window.reportBtn)reportBtn(card,item0);
   });
+  if(tab!=="quiz"&&cards.length>1&&window.pDone){const dn=cards.filter(c=>c.st()>0).length;
+    if(dn>0){const fi=cards.findIndex(c=>c.st()===0);const rb=document.createElement("button");rb.className="resume";
+      if(fi<0)rb.textContent=tr("🎉 هەموو پرسیارەکانی ئەم بەشەت تەواو کرد")+" ("+dn+"/"+cards.length+")";
+      else{rb.textContent=tr("📍 بەردەوامبە لە پرسیاری ژمارە")+" "+(fi+1)+" ("+dn+"/"+cards.length+")";rb.onclick=()=>cards[fi].card.scrollIntoView({behavior:"smooth",block:"start"})}
+      box.prepend(rb)}}
   box.append(result);
   document.getElementById("search").placeholder=tr("گەڕان لە "+Object.values(data).flat().filter(x=>!catsOf(x).includes("private")).length+" پرسیاردا...");
 }
@@ -1055,7 +1063,7 @@ if(lang!=="ku")applyLang();
 <script>
 // ===== ئامرازە نوێیەکان: پێشکەوتن، نوێکردنەوە، لابران، پشتگیری، ئاگادارکردنەوە، ئەسیلەی ئۆنلاین =====
 (function(){
-const APP_VER="8.4";
+const APP_VER="8.5";
 Object.assign(LT.en,{
 "📈 پێشکەوتنی من":"📈 My progress","🔄 نوێکردنەوەی ئەپ":"🔄 Update app","پێشکەوتنی من":"My progress","وەشان":"Version",
 "وەڵامدراو":"Answered","ڕێژەی ڕاست":"Correct rate","دەفتەری هەڵەکان":"Mistakes notebook","مێژووی خودهەڵسەنگاندن":"Self-test history",
@@ -1071,7 +1079,7 @@ Object.assign(LT.en,{
 "نەنێردرا. ئینتەرنێتەکەت بپشکنە و دووبارە «ناردن» بکە.":"Not sent. Check your internet and tap “Submit” again.","ناوی تەواوت بنووسە":"Write your full name",
 "کۆدەکە لێرە بنووسە":"Type the code here","وێنەی مامۆستا":"Teacher photo","زمان":"Language","ئاگادارکردنەوە":"Notifications","هەڵبژاردەکان":"Menu",
 "📴 ئینتەرنێتت نییە — ئەو پرسیارانە پیشان دەدرێن کە لەسەر ئامێرەکەت هەڵگیراون.":"📴 No internet — showing the questions saved on your device.",
-"✓ لە لیستی تاقیکردنەوەدایە":"✓ In the exam list","➕ زیادکردن بۆ لیستی تاقیکردنەوە":"➕ Add to exam list","شێوەی وزە":"Energy diagram","خولەک":"min"
+"✓ لە لیستی تاقیکردنەوەدایە":"✓ In the exam list","➕ زیادکردن بۆ لیستی تاقیکردنەوە":"➕ Add to exam list","📍 بەردەوامبە لە پرسیاری ژمارە":"📍 Continue from question number","🎉 هەموو پرسیارەکانی ئەم بەشەت تەواو کرد":"🎉 You finished all questions in this section","شێوەی وزە":"Energy diagram","خولەک":"min"
 });
 LP.push([/^دەفتەری هەڵەکان \((\d+)\)$/,{en:"Mistakes notebook ($1)"}],[/^(\d+) خولەک$/,{en:"$1 min"}],[/^(\d+) پرسیار · (\d+) خولەک$/,{en:"$1 questions · $2 min"}],[/^🔥 (\d+) (.*)$/,{en:"🔥 $1 $2"}]);
 const tp=document.createElement("section");tp.id="tp";tp.hidden=true;$("menu").after(tp);
@@ -1099,6 +1107,7 @@ const streakOf=p=>{const st=new Set(p.d);const d=new Date();if(!st.has(dstr(d)))
 window.track=(item,ok)=>{const p=pget(),k=key(item),a=p.a[k]||(p.a[k]={r:0,w:0});ok?a.r++:a.w++;a.l=ok?1:0;a.t=Date.now();
   const td=dstr(new Date());let nd=false;if(!p.d.includes(td)){p.d.push(td);p.d=p.d.slice(-400);nd=true}
   pset(p);if(nd){const n=streakOf(p);if(n>=2)say("🔥 "+n+" "+tr("ڕۆژ یەک لە دوای یەک!"))}};
+window.pDone=it=>{const p=pget(),k=key(it),a=p.a[k];return a?(a.l?1:2):(p.s&&p.s[k]?3:0)};window.pSeen=it=>{const p=pget();p.s=p.s||{};p.s[key(it)]=1;pset(p)};
 window.trackQuiz=(s,n)=>{const p=pget();p.h.push({t:Date.now(),s,n});p.h=p.h.slice(-50);pset(p)};
 $("mProg").onclick=()=>openPanel("پێشکەوتنی من",b=>{
   const p=pget(),ks=Object.keys(p.a);let r=0,w=0;ks.forEach(k=>{r+=p.a[k].r;w+=p.a[k].w});
@@ -1529,6 +1538,7 @@ if(!navigator.onLine)offBar(true);
 
 // ---- کارکردن بەبێ ئینتەرنێت
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});
+try{render()}catch(e){}
 if(lang==="en")applyLang();
 })();
 </script>
