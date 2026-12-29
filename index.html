@@ -561,7 +561,7 @@ async function refreshMe(){
   $("codes").hidden=me.role!=="admin";
   $("logout").hidden=!me.role; $("privLbl").hidden=me.role!=="admin";
   loadReports();
-  {const okR=me.role==="admin"||me.role==="teacher";if(!okR&&window.closeMaker)closeMaker();$("mk").hidden=!(okR&&document.body.classList.contains("maker"))}
+  {const okR=me.role==="admin"||me.role==="teacher";if(!okR&&window.closeMaker)closeMaker();$("mk").hidden=!(okR&&(me.role==="admin"||document.body.classList.contains("maker")))}
   if(me.role==="admin")listCodes();
   if(window.onMe)window.onMe();
 }
@@ -825,12 +825,12 @@ const kn=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
 const glabel=(k,g)=>"پ"+kn(gnum(k,g));
 const clean=t=>String(t||"").replace(/\s*\[[^\]A-Za-z]*\]/g,"").trim();
 const esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function closeMaker(){mk.open=false;document.body.classList.remove("maker");$("maker").hidden=true;$("mk").hidden=true;$("mk").textContent=tr("📝 دروستکردنی تاقیکردنەوە")}
+function closeMaker(){mk.open=false;document.body.classList.remove("maker");$("maker").hidden=true;$("mk").hidden=me.role!=="admin";$("mk").textContent=tr("📝 دروستکردنی تاقیکردنەوە")}
 function toggleMaker(){
   mk.open=!mk.open;
   document.body.classList.toggle("maker",mk.open);
   $("maker").hidden=!mk.open;
-  $("mk").hidden=!mk.open;
+  $("mk").hidden=!mk.open&&me.role!=="admin";
   $("mk").textContent=tr(mk.open?"⬅ گەڕانەوە بۆ پرسیارەکان":"📝 دروستکردنی تاقیکردنەوە");
   if(mk.open)drawMaker();
 }
@@ -1063,7 +1063,7 @@ if(lang!=="ku")applyLang();
 <script>
 // ===== ئامرازە نوێیەکان: پێشکەوتن، نوێکردنەوە، لابران، پشتگیری، ئاگادارکردنەوە، ئەسیلەی ئۆنلاین =====
 (function(){
-const APP_VER="9.1";
+const APP_VER="9.2";
 Object.assign(LT.en,{
 "📈 پێشکەوتنی من":"📈 My progress","🔄 نوێکردنەوەی ئەپ":"🔄 Update app","پێشکەوتنی من":"My progress","وەشان":"Version",
 "وەڵامدراو":"Answered","ڕێژەی ڕاست":"Correct rate","دەفتەری هەڵەکان":"Mistakes notebook","مێژووی خودهەڵسەنگاندن":"Self-test history",
@@ -1288,7 +1288,7 @@ async function showResults(x){
 }
 function paintTools(){
   const r=me.role,ad=r==="admin",tc=ad||r==="teacher";
-  $("mOnl").hidden=!tc;{const qb=document.querySelector('[data-v="quiz"]');qb.hidden=false;if(tc){qb.textContent=tr("📝 تاقیکردنەوە");qb.onclick=()=>toggleMaker();if(view==="quiz"){view="list";shuffle=false;render()}}else{qb.textContent=tr("خودهەڵسەنگاندن");qb.onclick=()=>{view="quiz";shuffle=true;render()}}}["mAnn","mTrash","mBak","mImp","mStat","mBulk"].forEach(i=>$(i).hidden=!ad);
+  $("mOnl").hidden=!tc;{const qb=document.querySelector('[data-v="quiz"]');qb.hidden=false;if(r==="teacher"){qb.textContent=tr("📝 تاقیکردنەوە");qb.onclick=()=>toggleMaker();if(view==="quiz"){view="list";shuffle=false;render()}}else{qb.textContent=tr("خودهەڵسەنگاندن");qb.onclick=()=>{view="quiz";shuffle=true;render()}}}["mAnn","mTrash","mBak","mImp","mStat","mBulk"].forEach(i=>$(i).hidden=!ad);
 }
 const _rm=refreshMe;refreshMe=async function(){const x=await _rm.apply(this,arguments);paintTools();return x};
 $("dots").addEventListener("click",paintTools);paintTools();
@@ -1530,7 +1530,7 @@ function bakCheck(){
   el("button","دواتر",bakB).onclick=()=>{try{localStorage.setItem("gk-bakx",String(Date.now()))}catch(e){}bakB.hidden=true};
 }
 window.onMe=()=>{bakCheck();const id=(me.code||"")+"|"+(me.role||"");if(me.role&&me.role!=="admin"&&pulled!==id){pulled=id;pullP()}};
-{const om=window.onMe;window.onMe=function(){if(om)om();loadAnn()}}
+{const om=window.onMe;window.onMe=function(){if(om)om();loadAnn();try{paintTools()}catch(e){}}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")pushP()});
 addEventListener("online",()=>{pulled="";refreshMe().then(load)});
 addEventListener("offline",()=>offBar(true));
