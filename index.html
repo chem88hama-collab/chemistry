@@ -24,6 +24,7 @@ nav button{flex:1}
 nav button.on{background:var(--main);color:var(--bg)}
 section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
 .opt{display:block;width:100%;text-align:right;margin:6px 0}
+.og{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}.og .opt{margin:0;text-align:center}
 .ok{border:2px solid var(--ok);color:var(--ok)}
 .no{border:2px solid var(--no);color:var(--no)}
 .sol{border-top:1px dashed var(--line);margin-top:10px;white-space:pre-line}
@@ -309,6 +310,11 @@ function optBtn(parent,i,text){
   el("span","ABCD"[i],b,"lab"); el("bdi",text,b);
   return b;
 }
+function optGrid(card,o){
+  if(!o||o.length<2||o.length>4||!o.every(t=>String(t).replace(/<[^>]*>/g,"").length<=14))return;
+  const bs=[...card.querySelectorAll(":scope>button.opt")];if(bs.length!==o.length)return;
+  const g=document.createElement("div");g.className="og";card.insertBefore(g,bs[0]);bs.forEach(b=>g.appendChild(b));
+}
 const PHONE="9647732654994", PHONE_SHOW="07732654994";
 function buyBlock(parent){
   const d=el("div","",parent);
@@ -355,6 +361,7 @@ function drawExam(){
       if(done){b.disabled=true;if(i===x.c)b.classList.add("ok");else if(picks[n]===i)b.classList.add("no")}
       else{if(picks[n]===i)b.classList.add("on");b.onclick=()=>{picks[n]=i;card.querySelectorAll(".opt").forEach(y=>y.classList.toggle("on",y===b))}}
     });
+    optGrid(card,x.o);
     if(done){
       const sol=document.createElement("div");sol.className="sol";sol.hidden=true;
       sol.textContent="✔ "+"ABCDEFGH"[x.c]+") "+x.o[x.c]+"\n"+(x.s||tr("شیکار هێشتا نەنووسراوە."));
@@ -435,6 +442,7 @@ function render(){
       };
       return b;
     });
+    optGrid(card,item.o);
     // لە هەڵبژاردندا دوگمەی شیکار دوای وەڵامدانەوە دەردەکەوێت
     show.hidden=tab==="mcq";
     if(tab!=="quiz")card.append(show);
@@ -1035,7 +1043,7 @@ if(lang!=="ku")applyLang();
 <script>
 // ===== ئامرازە نوێیەکان: پێشکەوتن، نوێکردنەوە، لابران، پشتگیری، ئاگادارکردنەوە، ئەسیلەی ئۆنلاین =====
 (function(){
-const APP_VER="6.4";
+const APP_VER="6.5";
 Object.assign(LT.en,{
 "📈 پێشکەوتنی من":"📈 My progress","🔄 نوێکردنەوەی ئەپ":"🔄 Update app","پێشکەوتنی من":"My progress","وەشان":"Version",
 "وەڵامدراو":"Answered","ڕێژەی ڕاست":"Correct rate","دەفتەری هەڵەکان":"Mistakes notebook","مێژووی خودهەڵسەنگاندن":"Self-test history",
@@ -1280,6 +1288,7 @@ if(EX){
     ex.qs.forEach((x,n)=>{
       const c=el("section","",om);el("p",(n+1)+". "+(lang==="en"?x.q:ltr(x.q)),c).style.whiteSpace="pre-line";
       x.o.forEach((o,i)=>{const bt=optBtn(c,i,lang==="en"?o:ltr(o));bt.onclick=()=>{if(submitted)return;picks[n]=i;c.querySelectorAll(".opt").forEach(y=>y.classList.toggle("on",y===bt))}});
+      optGrid(c,x.o);
       x._c=c;
     });
     const fin=el("button","ناردن",om,"opt");
