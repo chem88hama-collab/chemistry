@@ -33,7 +33,7 @@ body{min-height:100vh;background:linear-gradient(180deg,#c9ccf0,#e9ebfa 50%,#f6f
 button,input,section{background:#EEEEEE;border:1.5px solid #1a7f92;border-radius:16px;box-shadow:none}
 button{transition:transform .1s}
 button:active{transform:scale(.96)}
-nav button.on,.grid button.on{background:#156BB0;color:#fff}
+nav button.on,.grid button.on{background:#2AA3BD;color:#04181d}
 .ok{border:2px solid var(--ok)}
 .no{border:2px solid var(--no)}
 @media(prefers-color-scheme:dark){
@@ -71,7 +71,7 @@ nav button{font-size:14px;padding:8px 2px}
 .checks{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
 .checks input[type=checkbox]{width:18px;height:18px;margin:0;box-shadow:none;vertical-align:middle}
 body.exam #kinds,body.exam #chapters,body.exam #parts,body.exam #cats,body.exam #search,body.exam #random{display:none}
-.opt.on{background:#156BB0;color:#fff}
+.opt.on{background:#2AA3BD;color:#04181d}
 .lab{display:inline-block;width:21px;line-height:21px;font-size:12px;text-align:center;border-radius:50%;border:2px solid var(--main);margin-left:12px;font-weight:700}
 table{width:100%;border-collapse:collapse;margin:8px 0;text-align:center}
 th,td{border:1px solid var(--ink);padding:4px}
@@ -128,7 +128,7 @@ body{font-weight:600}button,input,select,textarea{font-weight:600}small,.grid sm
 #offb{margin:0 0 8px;padding:6px 10px;border-radius:12px;background:#001d26;color:#fff;font-size:13px;text-align:center}
 #bakb{margin:0 0 8px;padding:8px 10px;border-radius:12px;background:#8a5a00;color:#fff;font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}#bakb[hidden]{display:none}#bakb span{flex:1;min-width:150px}#bakb button{padding:4px 10px;font-size:13px;border-radius:10px;background:#fff;color:#222}
 #random{display:block;width:calc((100% - 16px)/3);font-size:14px;padding:8px 2px;margin:0 0 16px}
-html:not(.dk) .grid button.on small{color:#e4f4f6}
+html:not(.dk) .grid button.on small{color:#04181d}
 .qo{position:relative;font-size:14px;line-height:1.35;padding:5px 10px;padding-inline-start:38px;min-height:0}.qo .lab{position:absolute;inset-inline-start:9px;top:50%;transform:translateY(-50%);margin:0;width:20px;line-height:20px;font-size:11px;flex:none}html[dir=ltr] .qo{text-align:left}
 html.dk .grid button{border-bottom:4px solid #ffd000!important}
 </style>
@@ -1047,7 +1047,7 @@ if(lang!=="ku")applyLang();
 <script>
 // ===== ئامرازە نوێیەکان: پێشکەوتن، نوێکردنەوە، لابران، پشتگیری، ئاگادارکردنەوە، ئەسیلەی ئۆنلاین =====
 (function(){
-const APP_VER="7.6";
+const APP_VER="7.7";
 Object.assign(LT.en,{
 "📈 پێشکەوتنی من":"📈 My progress","🔄 نوێکردنەوەی ئەپ":"🔄 Update app","پێشکەوتنی من":"My progress","وەشان":"Version",
 "وەڵامدراو":"Answered","ڕێژەی ڕاست":"Correct rate","دەفتەری هەڵەکان":"Mistakes notebook","مێژووی خودهەڵسەنگاندن":"Self-test history",
