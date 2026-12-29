@@ -561,8 +561,7 @@ async function refreshMe(){
   $("codes").hidden=me.role!=="admin";
   $("logout").hidden=!me.role; $("privLbl").hidden=me.role!=="admin";
   loadReports();
-  $("mk").hidden=!(me.role==="admin"||me.role==="teacher");
-  if($("mk").hidden&&window.closeMaker)closeMaker();
+  {const okR=me.role==="admin"||me.role==="teacher";if(!okR&&window.closeMaker)closeMaker();$("mk").hidden=!(okR&&document.body.classList.contains("maker"))}
   if(me.role==="admin")listCodes();
   if(window.onMe)window.onMe();
 }
@@ -826,11 +825,12 @@ const kn=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
 const glabel=(k,g)=>"پ"+kn(gnum(k,g));
 const clean=t=>String(t||"").replace(/\s*\[[^\]A-Za-z]*\]/g,"").trim();
 const esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function closeMaker(){mk.open=false;document.body.classList.remove("maker");$("maker").hidden=true;$("mk").textContent=tr("📝 دروستکردنی تاقیکردنەوە")}
+function closeMaker(){mk.open=false;document.body.classList.remove("maker");$("maker").hidden=true;$("mk").hidden=true;$("mk").textContent=tr("📝 دروستکردنی تاقیکردنەوە")}
 function toggleMaker(){
   mk.open=!mk.open;
   document.body.classList.toggle("maker",mk.open);
   $("maker").hidden=!mk.open;
+  $("mk").hidden=!mk.open;
   $("mk").textContent=tr(mk.open?"⬅ گەڕانەوە بۆ پرسیارەکان":"📝 دروستکردنی تاقیکردنەوە");
   if(mk.open)drawMaker();
 }
@@ -1063,7 +1063,7 @@ if(lang!=="ku")applyLang();
 <script>
 // ===== ئامرازە نوێیەکان: پێشکەوتن، نوێکردنەوە، لابران، پشتگیری، ئاگادارکردنەوە، ئەسیلەی ئۆنلاین =====
 (function(){
-const APP_VER="9.0";
+const APP_VER="9.1";
 Object.assign(LT.en,{
 "📈 پێشکەوتنی من":"📈 My progress","🔄 نوێکردنەوەی ئەپ":"🔄 Update app","پێشکەوتنی من":"My progress","وەشان":"Version",
 "وەڵامدراو":"Answered","ڕێژەی ڕاست":"Correct rate","دەفتەری هەڵەکان":"Mistakes notebook","مێژووی خودهەڵسەنگاندن":"Self-test history",
@@ -1079,7 +1079,7 @@ Object.assign(LT.en,{
 "نەنێردرا. ئینتەرنێتەکەت بپشکنە و دووبارە «ناردن» بکە.":"Not sent. Check your internet and tap “Submit” again.","ناوی تەواوت بنووسە":"Write your full name",
 "کۆدەکە لێرە بنووسە":"Type the code here","وێنەی مامۆستا":"Teacher photo","زمان":"Language","ئاگادارکردنەوە":"Notifications","هەڵبژاردەکان":"Menu",
 "📴 ئینتەرنێتت نییە — ئەو پرسیارانە پیشان دەدرێن کە لەسەر ئامێرەکەت هەڵگیراون.":"📴 No internet — showing the questions saved on your device.",
-"✓ لە لیستی تاقیکردنەوەدایە":"✓ In the exam list","➕ زیادکردن بۆ لیستی تاقیکردنەوە":"➕ Add to exam list","📍 بەردەوامبە لە پرسیاری ژمارە":"📍 Continue from question number","🎉 هەموو پرسیارەکانی ئەم بەشەت تەواو کرد":"🎉 You finished all questions in this section","شێوەی وزە":"Energy diagram","خولەک":"min"
+"✓ لە لیستی تاقیکردنەوەدایە":"✓ In the exam list","➕ زیادکردن بۆ لیستی تاقیکردنەوە":"➕ Add to exam list","📍 بەردەوامبە لە پرسیاری ژمارە":"📍 Continue from question number","🎉 هەموو پرسیارەکانی ئەم بەشەت تەواو کرد":"🎉 You finished all questions in this section","شێوەی وزە":"Energy diagram","خولەک":"min","📝 تاقیکردنەوە":"📝 Exam"
 });
 LP.push([/^دەفتەری هەڵەکان \((\d+)\)$/,{en:"Mistakes notebook ($1)"}],[/^(\d+) خولەک$/,{en:"$1 min"}],[/^(\d+) پرسیار · (\d+) خولەک$/,{en:"$1 questions · $2 min"}],[/^🔥 (\d+) (.*)$/,{en:"🔥 $1 $2"}]);
 const tp=document.createElement("section");tp.id="tp";tp.hidden=true;$("menu").after(tp);
@@ -1288,7 +1288,7 @@ async function showResults(x){
 }
 function paintTools(){
   const r=me.role,ad=r==="admin",tc=ad||r==="teacher";
-  $("mOnl").hidden=!tc;{const qb=document.querySelector('[data-v="quiz"]');qb.hidden=r==="teacher";if(r==="teacher"&&view==="quiz"){view="list";shuffle=false;render()}}["mAnn","mTrash","mBak","mImp","mStat","mBulk"].forEach(i=>$(i).hidden=!ad);
+  $("mOnl").hidden=!tc;{const qb=document.querySelector('[data-v="quiz"]');qb.hidden=false;if(tc){qb.textContent=tr("📝 تاقیکردنەوە");qb.onclick=()=>toggleMaker();if(view==="quiz"){view="list";shuffle=false;render()}}else{qb.textContent=tr("خودهەڵسەنگاندن");qb.onclick=()=>{view="quiz";shuffle=true;render()}}}["mAnn","mTrash","mBak","mImp","mStat","mBulk"].forEach(i=>$(i).hidden=!ad);
 }
 const _rm=refreshMe;refreshMe=async function(){const x=await _rm.apply(this,arguments);paintTools();return x};
 $("dots").addEventListener("click",paintTools);paintTools();
